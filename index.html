@@ -323,15 +323,19 @@
     .shop-shade {
       position: absolute; inset: 0; z-index: 1; pointer-events: none;
       background:
-        linear-gradient(0deg, rgba(17,19,15,0.92) 0%, rgba(17,19,15,0.55) 34%, rgba(17,19,15,0) 62%),
+        linear-gradient(0deg, rgba(17,19,15,0.92) 0%, rgba(17,19,15,0.6) 40%, rgba(17,19,15,0) 68%),
         linear-gradient(180deg, rgba(17,19,15,0.72) 0%, rgba(17,19,15,0.25) 20%, rgba(17,19,15,0) 34%);
     }
     #shopCard.has-banner .content { z-index: 2; }
     #shopCard.has-banner .body { align-items: flex-end; }
     #shopCard.has-banner .col-text { margin-left: 0; gap: 10px; }
-    .coll-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
-    .coll-title { font-size: 150px; line-height: 0.92; white-space: nowrap; }
-    .coll-row .cta-text { align-self: flex-end; margin-bottom: 18px; }
+    .coll-row { display: flex; align-items: baseline; justify-content: space-between; gap: 40px; }
+    .coll-title { font-size: 150px; line-height: 0.98; white-space: normal; text-wrap: balance; padding-top: 0.06em; margin-bottom: -10px; }
+    .coll-row .cta-text { flex: 0 0 auto; }
+    .coll-row > * { text-shadow: 0 2px 14px rgba(17,19,15,0.85), 0 0 2px rgba(17,19,15,0.6); }
+    .coll-title.fit-clamp { overflow-wrap: anywhere; }
+    /* Dernier recours de data-fit : texte toujours trop long à la taille mini */
+    .fit-clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
     /* Appel à l'action : texte gras rose clair (remplace les pills) */
     .cta-text {
       font-family: 'M8Blk', sans-serif;
@@ -921,11 +925,11 @@
             </div>
             <div class="body">
               <div class="col-text">
-                <div class="kicker r from-left" style="--i:1">Nouvelle collection</div>
                 <div class="coll-row">
-                  <div class="tusker coll-title r from-left" style="--i:2" data-fit="150,84,1">${esc(collection.title)}</div>
+                  <div class="kicker r from-left" style="--i:1">Nouvelle collection</div>
                   <div class="cta-text r from-right" style="--i:3">GENTLEMATES.COM/SHOP</div>
                 </div>
+                <div class="tusker coll-title r from-left" style="--i:2" data-fit="150,72,2">${esc(collection.title)}</div>
               </div>
             </div>
           </div>
@@ -1020,9 +1024,15 @@
         const lh = parseFloat(getComputedStyle(el).lineHeight) || size;
         return el.scrollWidth > el.clientWidth + 1 || Math.round(el.offsetHeight / lh) > lines;
       };
+      el.classList.remove('fit-clamp');
+      el.style.webkitLineClamp = '';
       while (size > min && tooBig()) {
         size -= 2;
         el.style.fontSize = `${size}px`;
+      }
+      if (tooBig()) {
+        el.classList.add('fit-clamp');
+        el.style.webkitLineClamp = String(lines);
       }
     }
     function fitAll(root = document) {
