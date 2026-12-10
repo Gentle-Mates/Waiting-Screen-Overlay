@@ -299,6 +299,28 @@
     .shop-item-2 { width: 520px; left: 150px; }
     #shopCard .col-text { margin-left: 600px; }
     .merch-text { font-size: 112px; white-space: nowrap; }
+
+    /* Dernière collection Shopify ayant une bannière (comme la carte "univers" de l'app) */
+    #shopCard.has-banner { --accent: #FF5AAE; }
+    .shop-banner { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+    .shop-banner img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transform: scale(1.06); transition: transform 14s linear;
+    }
+    .card.play .shop-banner img { transform: scale(1); }
+    .card:not(.play) .shop-banner img { transition: none; }
+    .shop-shade {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        linear-gradient(0deg, rgba(17,19,15,0.92) 0%, rgba(17,19,15,0.55) 34%, rgba(17,19,15,0) 62%),
+        linear-gradient(180deg, rgba(17,19,15,0.72) 0%, rgba(17,19,15,0.25) 20%, rgba(17,19,15,0) 34%);
+    }
+    #shopCard.has-banner .content { z-index: 2; }
+    #shopCard.has-banner .body { align-items: flex-end; }
+    #shopCard.has-banner .col-text { margin-left: 0; gap: 10px; }
+    .coll-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+    .coll-title { font-size: 150px; line-height: 0.92; white-space: nowrap; }
+    .coll-row .pill { align-self: flex-end; margin-bottom: 10px; }
     .pill {
       display: inline-flex;
       align-self: flex-start;
@@ -717,7 +739,71 @@
         </div>`;
     }
 
-    function createShopCardHTML() {
+    // ---------- Shopify : dernière collection avec bannière ----------
+    // Même logique que l'app (getBannerCollections) : Storefront API sans jeton,
+    // collections les plus récentes d'abord, on garde la première qui a une image.
+    const SHOPIFY_STOREFRONT = 'https://gentle-mates.myshopify.com/api/2026-10/graphql.json';
+    const HIDDEN_COLLECTION_HANDLES = ['all', 'shop-page'];
+    const BANNER_COLLECTIONS_QUERY = `query ShopBannerCollections {
+      collections(first: 50, sortKey: ID, reverse: true) {
+        nodes { id handle title image { url(transform: { maxWidth: 2400 }) altText } }
+      }
+    }`;
+    const collectionNumericId = (gid) => { const n = Number(String(gid).split('/').pop()); return Number.isFinite(n) ? n : 0; };
+
+    async function fetchLatestBannerCollection() {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        const res = await fetch(SHOPIFY_STOREFRONT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ query: BANNER_COLLECTIONS_QUERY }),
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const body = await res.json();
+        const nodes = body?.data?.collections?.nodes || [];
+        const withBanner = nodes
+          .filter((c) => c.image?.url && !HIDDEN_COLLECTION_HANDLES.includes(c.handle))
+          .sort((a, b) => collectionNumericId(b.id) - collectionNumericId(a.id));
+        return withBanner[0] || null;
+      } catch (e) {
+        console.warn('Shopify collections indisponibles, carte merch par défaut :', e);
+        return null;
+      }
+    }
+
+    function createCollectionCardHTML(collection) {
+      return `
+        <div id="shopCard" class="card dark has-banner">
+          <div class="shop-banner r" style="--i:0;transform:none"><img src="${esc(collection.image.url)}" alt="${esc(collection.image.altText || collection.title)}"></div>
+          <div class="shop-shade"></div>
+          <div class="content">
+            <div class="head r" style="--i:0">
+              <div class="head-side">
+                <img class="m8-logo" src="${APP_ICON}" alt="">
+                <div class="label">Boutique officielle</div>
+              </div>
+              <div class="label muted">Disponible</div>
+            </div>
+            <div class="body">
+              <div class="col-text">
+                <div class="kicker r from-left" style="--i:1">Nouvelle collection</div>
+                <div class="coll-row">
+                  <div class="tusker coll-title r from-left" style="--i:2" data-fit="150,84,1">${esc(collection.title)}</div>
+                  <div class="pill r from-right" style="--i:3">GENTLEMATES.COM/SHOP</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bar" style="--i:4"></div>
+        </div>`;
+    }
+
+    function createShopCardHTML(collection) {
+      if (collection) return createCollectionCardHTML(collection);
       const base = `${ASSETS_AUTH}/Overlay%20Merch%20M8`;
       return `
         <div id="shopCard" class="card">
@@ -990,7 +1076,7 @@
           }
         }
 
-        const [latestVideo, matchCards] = await Promise.all([fetchLatestYoutubeVideo(), buildMatchCards()]);
+        const [latestVideo, matchCards, latestCollection] = await Promise.all([fetchLatestYoutubeVideo(), buildMatchCards(), fetchLatestBannerCollection()]);
 
         // Les cartes dans l'ordre de la boucle.
         // (Retirées : bundle VCT 2026, maillot rose 2026, maillot CDL 2026 ;
@@ -1001,7 +1087,7 @@
           fortnite: { html: createFortniteMapCardHTML() },
           matches:  { html: matchCards.map((c) => c.html).join(''), first: matchCards.find((c) => c.id.startsWith('matchCard-')), firstVs: matchCards.find((c) => c.id.startsWith('matchCard2-')) },
           youtube:  { html: latestVideo ? createYoutubeCardHTML(latestVideo) : '' },
-          shop:     { html: createShopCardHTML() },
+          shop:     { html: createShopCardHTML(latestCollection) },
           app:      { html: createDownloadTheAppCardHTML() },
         };
 
