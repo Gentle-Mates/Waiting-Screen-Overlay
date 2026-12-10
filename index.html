@@ -275,7 +275,8 @@
     /* ----------------- YOUTUBE ----------------- */
     #youtubeCard { --c1: #FF2A2A; --c2: #E0449A; --bar: #FF0000; }
     .yt-icon { width: 44px; height: 44px; }
-    .m8-logo { width: 44px; height: 44px; border-radius: 12px; }
+    .m8-logo { width: 44px; height: 44px; border-radius: 11px; }
+    .app-icon { width: 44px; height: 44px; border-radius: 11px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14); }
     .yt-thumb-wrap {
       position: relative;
       flex-shrink: 0;
@@ -562,6 +563,8 @@
     // Toutes suivent la même grille : .head (en-tête) / .body (contenu
     // centré) / .foot (optionnel) / .bar (barre de couleur).
     // =====================================================================
+    // Icône 2027 de l'app (assets/icon-2027.png du repo de l'app, réduite)
+    const APP_ICON = 'assets/app-icon-2027.png';
     const WASH = '<div class="wash"><i></i><i></i></div>';
     const ASSETS = 'https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay';
     const ASSETS_AUTH = 'https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay';
@@ -635,7 +638,7 @@
                 <div class="label">YouTube</div>
               </div>
               <div class="head-side">
-                <img class="m8-logo" src="${ASSETS_AUTH}/M8_Pink_2026.png" alt="">
+                <img class="m8-logo" src="${APP_ICON}" alt="">
                 <div class="label">Gentle Mates</div>
               </div>
             </div>
@@ -756,7 +759,10 @@
           </div>
           <div class="content">
             <div class="head r" style="--i:0">
-              <div class="label">Application Gentle Mates</div>
+              <div class="head-side">
+                <img class="app-icon" src="${APP_ICON}" alt="">
+                <div class="label">Application Gentle Mates</div>
+              </div>
               <div></div>
             </div>
             <div class="body">
