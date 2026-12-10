@@ -340,9 +340,10 @@
     #shopCard.has-banner .body { align-items: flex-end; }
     #shopCard.has-banner .col-text { margin-left: 0; gap: 10px; }
     .coll-row { display: flex; align-items: baseline; justify-content: space-between; gap: 40px; }
-    .coll-title { font-size: 150px; line-height: 0.98; white-space: normal; text-wrap: balance; padding-top: 0.06em; margin-bottom: -10px; }
+    .coll-title { font-size: 150px; line-height: 0.98; white-space: normal; text-wrap: balance; padding-top: 0.06em; }
     .coll-row .cta-text { flex: 0 0 auto; }
-    .coll-row > * { text-shadow: 0 2px 14px rgba(17,19,15,0.85), 0 0 2px rgba(17,19,15,0.6); }
+    .coll-cta { margin-top: 18px; }
+    #shopCard.has-banner .col-text > * { text-shadow: 0 2px 14px rgba(17,19,15,0.85), 0 0 2px rgba(17,19,15,0.6); }
     .coll-title.fit-clamp { overflow-wrap: anywhere; }
     /* Dernier recours de data-fit : texte toujours trop long à la taille mini */
     .fit-clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
@@ -935,11 +936,9 @@
             </div>
             <div class="body">
               <div class="col-text">
-                <div class="coll-row">
-                  <div class="kicker r from-left" style="--i:1">Nouvelle collection</div>
-                  <div class="cta-text r from-right" style="--i:3">GENTLEMATES.COM/SHOP</div>
-                </div>
+                <div class="kicker r from-left" style="--i:1">Nouvelle collection</div>
                 <div class="tusker coll-title r from-left" style="--i:2" data-fit="150,72,2">${esc(collection.title)}</div>
+                <div class="cta-text coll-cta r from-left" style="--i:3">GENTLEMATES.COM/SHOP</div>
               </div>
             </div>
           </div>
