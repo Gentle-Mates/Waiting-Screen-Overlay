@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aperçu — Waiting Screen Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #2a2c33; color: #f4efe6; font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; padding: 32px 24px 80px; }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    p.sub { color: #b3ada0; font-size: 14px; margin-bottom: 28px; }
+    h2 { font-size: 16px; text-transform: uppercase; letter-spacing: .1em; margin: 36px 0 14px; color: #ff5aae; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 1300px; margin: 0 auto; }
+    .tile .t { font-size: 13px; color: #b3ada0; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .08em; }
+    .frame { position: relative; width: 100%; overflow: hidden; border-radius: 14px;
+      background: repeating-conic-gradient(#3a3d46 0% 25%, #33363e 0% 50%) 50% / 24px 24px; }
+    .frame iframe { position: absolute; left: 0; top: 0; width: 1204px; height: 633px; border: 0; transform-origin: 0 0; background: transparent; }
+    .loop { max-width: 1300px; margin: 0 auto; }
+    .bar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    button { background: #3a3d46; color: #f4efe6; border: 1px solid #555; border-radius: 999px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+    button.on { background: #ff5aae; color: #11130f; border-color: #ff5aae; font-weight: 700; }
+    .note { color: #b3ada0; font-size: 13px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Waiting Screen Overlay — aperçu</h1>
+  <p class="sub">Matchs fictifs (dates relatives à aujourd'hui), vraies équipes / vrais jeux. Fond en damier = transparence du widget.</p>
+
+  <h2>Toutes les cartes en même temps</h2>
+  <div class="grid" id="grid"></div>
+
+  <h2>Boucle complète</h2>
+  <div class="loop">
+    <div class="bar">
+      <button id="fast" class="on">Accélérée (8,5 s max par carte)</button>
+      <button id="real">Temps réel (durées de production)</button>
+      <button id="live">Données réelles (vrais prochains matchs)</button>
+      <span class="note" id="note"></span>
+    </div>
+    <div class="frame" id="loopFrame"><iframe id="loop"></iframe></div>
+  </div>
+
+  <script>
+    const CARDS = [
+      ['tcl', 'TCL × M8 Monitor'],
+      ['rl', 'Code créateur Rocket League'],
+      ['fortnite', 'Map Fortnite'],
+      ['match', 'Match (sans adversaire)'],
+      ['match2', 'Match (avec adversaire)'],
+      ['youtube', 'YouTube'],
+      ['shop', 'Merch'],
+      ['app', 'Télécharger l\'app'],
+    ];
+    const grid = document.getElementById('grid');
+    CARDS.forEach(([key, title]) => {
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.innerHTML = `<div class="t">${title}</div><div class="frame"><iframe loading="eager" src="index.html?only=${key}&demo=1&fast=1"></iframe></div>`;
+      grid.appendChild(tile);
+    });
+
+    let mode = 'fast', data = 'demo';
+    function loadLoop() {
+      const q = [mode === 'fast' ? 'fast=1' : '', data === 'demo' ? 'demo=1' : ''].filter(Boolean).join('&');
+      document.getElementById('loop').src = 'index.html' + (q ? '?' + q : '');
+      document.getElementById('fast').classList.toggle('on', mode === 'fast');
+      document.getElementById('real').classList.toggle('on', mode === 'real');
+      document.getElementById('live').classList.toggle('on', data === 'live');
+      document.getElementById('note').textContent = mode === 'fast' ? 'Chaque carte reste ~8,5 s : toute la boucle en ~1 min.' : 'Durées réelles : 17 à 23 s par carte, ~3 min la boucle.';
+    }
+    document.getElementById('fast').onclick = () => { mode = 'fast'; loadLoop(); };
+    document.getElementById('real').onclick = () => { mode = 'real'; loadLoop(); };
+    document.getElementById('live').onclick = () => { data = data === 'live' ? 'demo' : 'live'; loadLoop(); };
+
+    function fit() {
+      document.querySelectorAll('.frame').forEach((f) => {
+        const s = f.clientWidth / 1204;
+        f.style.height = 633 * s + 'px';
+        f.querySelector('iframe').style.transform = `scale(${s})`;
+      });
+    }
+    window.addEventListener('resize', fit);
+    loadLoop(); fit();
+  </script>
+</body>
+</html>

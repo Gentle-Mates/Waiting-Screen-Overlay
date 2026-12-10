@@ -1,57 +1,53 @@
 <!DOCTYPE html>
-<html lang="en" style="background-color: transparent;">
+<html lang="fr" style="background-color: transparent;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gentle Mates Cards Carousel</title>
   <style>
-    /* ----------------- FONT DEFINITIONS ----------------- */
+    /* ======================================================================
+       GENTLE MATES — WAITING SCREEN OVERLAY
+       Direction artistique alignée sur l'app (matchcards v4) :
+       - carte "verre" : fond clair, lavis flou aux couleurs du jeu, liseré
+         qui accroche la lumière (clair en haut/gauche, discret en bas/droite)
+       - petit label tracké (Helvetica Neue Blk) + gros chiffre
+       - nom de l'adversaire / titres en Tusker Grotesk, toujours en capitales
+       - barre de 3 pt (ici 12 px) à la couleur du jeu, collée en bas
+       ====================================================================== */
+
+    /* ----------------- FONTS ----------------- */
+    /* Mêmes polices que l'app (HelveticaNeueLTStd Blk / Md, Tusker Grotesk) */
     @font-face {
-      font-family: 'HelveticaNeue';
-      src: local('HelveticaNeue'), local('Helvetica Neue');
-      font-weight: normal;
-      font-style: normal;
+      font-family: 'M8Blk';
+      src: url('fonts/HelveticaNeueLTStd-Blk.otf') format('opentype');
+      font-weight: 900;
+      font-display: block;
     }
     @font-face {
-      font-family: 'HelveticaNeue';
-      src: url('https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay/HelveticaNeueBold.ttf') format('truetype');
-      font-weight: 700;
-      font-style: normal;
+      font-family: 'M8Md';
+      src: url('fonts/HelveticaNeueLTStd-Md.otf') format('opentype');
+      font-weight: 500;
+      font-display: block;
     }
     @font-face {
-      font-family: 'HelveticaNeue-Bold';
-      src: url('https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay/HelveticaNeueBold.ttf') format('truetype');
-      font-weight: bold;
-      font-style: normal;
-    }
-    @font-face {
-      font-family: 'HelveticaBoldExtended';
-      src: url('https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay/HelveticaNeue-BlackExt.otf') format('opentype');
-      font-weight: bold;
-      font-style: normal;
-    }
-    @font-face {
-      font-family: 'TuskerGrotesk';
+      font-family: 'M8Tusker';
       src: url('https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Tusker-Grotesk.ttf') format('truetype');
       font-weight: normal;
-      font-style: normal;
+      font-display: block;
     }
 
-    /* ----------------- GLOBAL STYLES ----------------- */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
+    /* ----------------- GLOBAL ----------------- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { background: transparent; }
+
     body {
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      background-color: transparent;
       overflow: hidden;
-      font-family: 'HelveticaNeue', sans-serif;
+      font-family: 'M8Md', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     }
 
     .carousel-container {
@@ -60,1629 +56,755 @@
       position: relative;
       border-radius: 44px;
       overflow: hidden;
-      background-color: transparent;
+      background: transparent;
     }
 
+    /* ----------------- TOKENS (tirés de l'app) ----------------- */
+    .card {
+      --ink: #11130F;
+      --ink-2: #6E6A60;
+      --ground: #F6F4F4;
+      --surface: #FFFFFF;
+      --accent: #E0449A;
+      --accent-ink: #11130F;
+      --lit: rgba(255, 255, 255, 0.95);
+      --shade: rgba(17, 19, 15, 0.10);
+      --c1: #E0449A;
+      --c2: #FF9AD1;
+      --bar: var(--c1);
+    }
+    .card.dark {
+      --ink: #F4EFE6;
+      --ink-2: #B3AD9F;
+      --ground: #11130F;
+      --surface: #1C1F19;
+      --accent: #FF5AAE;
+      --lit: rgba(255, 255, 255, 0.26);
+      --shade: rgba(255, 255, 255, 0.07);
+    }
+
+    /* ----------------- CARD BASE ----------------- */
     .card {
       position: absolute;
-      width: 100%;
-      height: 100%;
-      top: 0;
-      left: 0;
+      inset: 0;
+      border-radius: 44px;
+      overflow: hidden;
+      background: var(--ground);
+      color: var(--ink);
       opacity: 0;
       transition: opacity 1s ease;
-      display: flex;
-      flex-direction: column;
-      border-radius: 40px;
-      overflow: hidden;
       z-index: 1;
     }
+    .card.active { opacity: 1; z-index: 3; }
+    .card.previous { z-index: 2; }
 
-    .card.active {
-      opacity: 1;
+    /* Liseré "verre" : dessiné par-dessus le contenu */
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 44px;
+      border: 3px solid;
+      border-color: var(--lit) var(--shade) var(--shade) var(--lit);
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Lavis de couleur (l'équivalent du cover flouté de l'app) :
+       dégradés radiaux, aucun filtre blur → très léger pour OBS */
+    .wash { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+    .wash i {
+      position: absolute;
+      width: 980px;
+      height: 980px;
+      border-radius: 50%;
+      will-change: transform;
+      animation-play-state: paused;
+    }
+    .wash i:nth-child(1) {
+      left: -300px; top: -520px;
+      background: radial-gradient(circle, var(--c1) 0%, transparent 68%);
+      opacity: 0.50;
+      animation: drift1 38s ease-in-out infinite alternate;
+    }
+    .wash i:nth-child(2) {
+      right: -340px; bottom: -600px;
+      background: radial-gradient(circle, var(--c2) 0%, transparent 68%);
+      opacity: 0.42;
+      animation: drift2 44s ease-in-out infinite alternate;
+    }
+    .card.dark .wash i:nth-child(1) { opacity: 0.42; }
+    .card.dark .wash i:nth-child(2) { opacity: 0.36; }
+    .card.active .wash i { animation-play-state: running; }
+    @keyframes drift1 { to { transform: translate(170px, 110px) scale(1.08); } }
+    @keyframes drift2 { to { transform: translate(-190px, -90px) scale(1.1); } }
+
+    .content {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      padding: 46px 60px 0;
+    }
+
+    /* ----------------- TYPE ----------------- */
+    .label, .kicker {
+      font-family: 'M8Blk', sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--ink);
+    }
+    .label  { font-size: 30px; line-height: 36px; }
+    .kicker { font-size: 34px; line-height: 40px; }
+    .muted  { color: var(--ink-2); }
+
+    .tusker {
+      font-family: 'M8Tusker', 'Impact', sans-serif;
+      text-transform: uppercase;
+      line-height: 1.02;
+      color: var(--ink);
+    }
+    .figure {
+      font-family: 'M8Blk', sans-serif;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    /* Barre à la couleur du jeu, qui se déploie */
+    .bar {
+      position: absolute;
+      left: 60px; right: 60px; bottom: 30px;
+      height: 12px;
+      border-radius: 6px;
+      background: var(--bar);
+      transform: scaleX(0);
+      transform-origin: left center;
       z-index: 3;
     }
 
-    .card.previous {
-      z-index: 2;
+    /* ----------------- REVEAL (sans JS par élément) -----------------
+       Chaque élément .r apparaît quand la carte reçoit .play, avec un
+       décalage --i (en "pas" de 150 ms). Retirer .play remet tout à zéro
+       instantanément (aucune transition sur l'état de base). */
+    .r { opacity: 0; transform: translateY(28px); }
+    .r.from-left  { transform: translateX(-60px); }
+    .r.from-right { transform: translateX(60px); }
+    .r.zoom       { transform: scale(1.12); }
+    .card.play .r {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 150ms),
+        transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 150ms);
     }
+    .card.play .bar {
+      transform: none;
+      transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 5) * 150ms);
+    }
+    /* petit "pop" une fois posé (code créateur, appel à l'action) */
+    .card.play .pop { animation: pop 0.8s ease calc(var(--i, 0) * 150ms + 900ms); }
+    @keyframes pop { 0%,100% { transform: scale(1); } 40% { transform: scale(1.07); } }
 
-    /* ----------------- HEADER & FOOTER ----------------- */
-    .card-header {
-      height: 120px; /* Fixed header height */
+    /* ----------------- MATCH CARDS ----------------- */
+    .m-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 36px;
+      gap: 24px;
+      min-height: 52px;
     }
+    .m-game { display: flex; align-items: center; gap: 18px; min-width: 0; }
+    .m-game .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tint { filter: brightness(0) invert(1); }
+    .picto { height: 44px; width: auto; max-width: 70px; object-fit: contain; }
+    .m-day { white-space: nowrap; }
 
-    .header-text {
-      color: #973a6e;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 64px;
-      text-align: center;
-    }
-
-    .date-text {
-      color: #2D2D2D;
-      font-family: 'HelveticaNeue-Bold', sans-serif;
-      font-size: 64px;
-    }
-
-    .card-footer {
-      height: 120px; /* Fixed footer height */
-      background-color: #FCFCFC;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.1);
-    }
-
-    .live-logo-link {
-      display: flex;
+    .m-body {
       flex: 1;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 56px;
       align-items: center;
-      justify-content: center;
-      gap: 40px;
     }
-
-    .profile-picture {
-      height: 80px;
-      width: auto;
-      border-radius: 8px;
-      display: none;
-    }
-
-    .platform-logo {
-      height: 80px;
-      width: auto;
-    }
-
-    .channel {
-      color: #2D2D2D;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 80px;
-      text-align: center;
+    .m-when .figure {
+      font-size: 176px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-top: 6px;
       white-space: nowrap;
     }
-
-    .channel.channel-url {
-      font-size: 42px;
-    }
-
-    /* ----------------- CARD BODY ----------------- */
-    .card-body {
-      flex: 1;
-      position: relative;
+    .m-who {
       display: flex;
-      padding: 24px 16px;
-    }
-
-    .card-body.row {
-      flex-direction: row;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
+      gap: 32px;
+      min-width: 0;
     }
+    .m-who-text { flex: 1; min-width: 0; text-align: right; }
+    .m-who-text .kicker { margin-bottom: 6px; }
+    .headline { display: block; width: 100%; font-size: 100px; }
+    .m-logo { width: 196px; height: 196px; object-fit: contain; flex-shrink: 0; }
 
-    .card-body.column {
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .background-image {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      background-image: url('https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay/silver-background.png');
-      background-size: cover;
-    }
-
-    /* ----------------- MATCHCARD STYLES ----------------- */
-    .matchCard .card-header {
-      background-color: #F77514;
-      justify-content: space-between;
-    }
-
-    .matchCard .card-body {
-      justify-content: space-around;
-      align-items: center;
-    }
-
-    .game-logo {
-      width: 240px;
-      height: 72px;
-    }
-
-    .match-name-container {
-      height: auto;
-      max-width: 720px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .match-name {
-      color: #2D2D2D;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 64px;
-      text-align: center;
-      margin-right: 16px;
-      /* Limiting to 3 lines with ellipsis */
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      line-clamp: 3;
-      -webkit-box-orient: vertical;
+    .m-name {
+      font-family: 'M8Md', sans-serif;
+      font-size: 36px;
+      line-height: 44px;
+      color: var(--ink);
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      margin-bottom: 14px;
     }
 
-    .info-container {
-      height: 200px;
-      width: 320px;
-      border-radius: 40px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .matchCard .info-container {
-      background-color: #F77514;
-    }
-
-    .info-text {
-      color: #2D2D2D;
-      font-family: 'TuskerGrotesk', sans-serif;
-      font-size: 96px;
-      text-align: center;
-      letter-spacing: 2px;
-    }
-
-    /* ----------------- MATCHCARD2 STYLES ----------------- */
-    .matchCard2 .card-header {
-      background-color: #EE0073;
-      justify-content: space-between;
-    }
-
-    .matchCard2 .info-container {
-      background-color: #EE0073;
-    }
-
-    .body-container {
-      width: 100%;
-      display: flex;
-      justify-content: space-evenly;
-      align-items: center;
-    }
-
-    .team-container {
-      width: 400px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .team-logo {
-      height: 176px;
-      width: 176px;
-      margin-top: 16px;
-      margin-bottom: 24px;
-      object-fit: contain;
-    }
-
-    .team-name {
-      font-size: 40px;
-      color: #2D2D2D;
-      font-family: 'HelveticaNeue', sans-serif;
-      text-align: center;
-    }
-
-    .match-name-container-small {
-      height: 72px;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 0 48px;
-      margin-top: 8px;
-    }
-
-    .match-name-small {
-      color: #2D2D2D;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 40px;
-      text-align: center;
-    }
-
-    /* ----------------- YOUTUBE CARD STYLES ----------------- */
-    #youtubeCard .card-header {
-      background-color: #FF0000;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .youtube-icon-container {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding-top: 36px;
-    }
-
-    .youtube-text {
-      color: #B20000;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 64px;
-      text-align: center;
-    }
-
-    .youtube-card-container {
-      flex: 1.7;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .youtube-thumbnail {
-      width: 662px;
-      height: 373px;
-      border-radius: 16px;
-      object-fit: cover;
-    }
-
-    /* Updated YouTube title styles for adaptive font sizing */
-    .youtube-title {
-      width: 700px;
-      color: #232323;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 32px;
-      line-height: 36px;
-      text-align: center;
-      padding-top: 4px;
-      height: auto;
-      max-height: 80px;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      -webkit-box-orient: vertical;
-      white-space: normal;
-    }
-
-    /* Modified version for longer titles */
-    .youtube-title.small {
-      font-size: 28px;
-      line-height: 32px;
-    }
-
-    .youtube-title.smaller {
-      font-size: 24px;
-      line-height: 28px;
-    }
-
-    .youtube-title.smallest {
-      font-size: 20px;
-      line-height: 24px;
-    }
-
-    .side-info {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .channel-info {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 24px;
-    }
-
-    .m8-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
-    }
-
-    .channel-name {
-      color: #232323;
-      font-family: 'HelveticaNeue', sans-serif;
-      font-weight: 700;
-      font-size: 32px;
-      text-align: center;
-    }
-
-    .new-video {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px 0;
-    }
-
-    .new-video-text {
-      color: #232323;
-      font-family: 'TuskerGrotesk', sans-serif;
-      letter-spacing: 2px;
-      font-size: 96px;
-      line-height: 104px;
-      text-align: center;
-    }
-
-    /* ----------------- SHOP CARD STYLES ----------------- */
-    #shopCard .card-header {
-      background-color: #f4bae9;
-      justify-content: center;
-    }
-
-    #shopCard .header-text {
-      color: #c1799b;
-    }
-
-    .shop-images-container {
-      flex: 1.45;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-      height: 100%;
-    }
-
-    .shop-item {
-      position: absolute;
-      top: 40%;
-      left: 60%;
-    }
-
-    .shop-item-1 {
-      height: 650px;
-      width: 650px;
-      z-index: 1;
-      transform: translate(-500px, -270px);
-      object-fit: contain;
-    }
-
-    .shop-item-2 {
-      height: 740px;
-      width: 740px;
-      z-index: 2;
-      transform: translate(-350px, -270px);
-      object-fit: contain;
-    }
-
-    .shop-url-container {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background-color: #f4bae9;
-      width: 450px;
-      height: 60px;
-      border-radius: 12px;
-      margin-top: 16px;
-    }
-
-    .shop-url {
-      color: #c1799b;
-      font-family: 'HelveticaNeue', sans-serif;
+    .m-foot { display: flex; justify-content: center; align-items: center; height: 76px; margin-bottom: 52px; }
+    .live-logo-link { display: flex; align-items: center; justify-content: center; gap: 22px; }
+    .platform-logo { height: 54px; width: auto; }
+    .channel {
+      font-family: 'M8Blk', sans-serif;
       font-weight: 900;
-      font-size: 32px;
-      text-align: center;
+      font-size: 46px;
+      line-height: 54px;
+      letter-spacing: 0.06em;
+      color: var(--ink);
       white-space: nowrap;
+    }
+    .channel.channel-url { font-size: 34px; }
+    .profile-picture { display: none; height: 54px; width: 54px; border-radius: 50%; object-fit: cover; }
+
+    /* ----------------- YOUTUBE ----------------- */
+    #youtubeCard { --c1: #FF2A2A; --c2: #E0449A; --bar: #FF0000; }
+    #youtubeCard .content { flex-direction: row; gap: 52px; padding-top: 50px; }
+    .yt-left { width: 664px; flex-shrink: 0; }
+    .yt-thumb-wrap {
+      position: relative;
+      width: 664px; height: 374px;
+      border-radius: 30px;
       overflow: hidden;
-      width: 100%;
+      background: #000;
+      box-shadow: 0 22px 48px rgba(17, 19, 15, 0.28);
+    }
+    .yt-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .yt-thumb-wrap::after {
+      content: "";
+      position: absolute; inset: 0;
+      border-radius: 30px;
+      border: 3px solid rgba(255, 255, 255, 0.55);
+    }
+    .youtube-title {
       display: block;
-    }
-
-    .merch-text {
-      color: #232323;
-      font-family: 'TuskerGrotesk', sans-serif;
-      letter-spacing: 2px;
-      font-size: 104px;
-      line-height: 120px;
-      text-align: center;
-    }
-
-    /* ----------------- DOWNLOAD THE APP CARD STYLES ----------------- */
-    #downloadTheApp {
-      background: #EDEDED;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #downloadTheApp .card-body {
-      height: 633px;
-    }
-
-    .phone-animation-container {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .side-info-container {
-      flex: 1.6;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-      align-items: center;
-      padding: 0 32px;
-      gap: 24px;
-    }
-
-    .app-promo-text-1 {
-      color: #232323;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 40px;
-      line-height: 48px;
-      text-align: center;
-    }
-
-    .app-promo-text-2 {
-      color: #FF00EC;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 48px;
-      line-height: 56px;
-      text-align: center;
-    }
-
-    .qr-codes-container {
-      display: flex;
-      gap: 24px;
-      justify-content: center;
-    }
-
-    .qr-code {
-      height: 280px;
-      width: 280px;
-      border-radius: 24px;
-      border: 8px solid #D6D2D3;
-    }
-
-    /* ----------------- FORTNITE MAP CARD STYLES ----------------- */
-
-    /* Update these styles in your CSS */
-    .fortnite-image-container {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: flex-start;
-    }
-
-    .fortnite-map-image {
-      width: 92%;
-      height: 75%;
-      object-fit: contain;
-      margin: 0 auto; /* This centers the image horizontally */
-    }
-
-    /* You might also want to ensure the map-code-container is centered */
-    .map-code-container {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .map-code-container {
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      position: absolute;
-      bottom: 40px;
-      left: 0px;
-    }
-
-    .advertisement {
-      color: #2D2D2D;
-      width: 100%;
-      font-family: 'HelveticaBoldExtended', sans-serif;
+      margin-top: 20px;
+      font-family: 'M8Blk', sans-serif;
       font-size: 32px;
-      position: absolute;
-      top: 48px;
-      left: 50%;
-      transform: translateX(-50%);
-      opacity: 0;
-      z-index: 10;
-      text-align: center;
-      transition: opacity 0.83s ease, transform 0.83s ease;
+      line-height: 38px;
+      color: var(--ink);
+      width: 664px;
+      min-height: 76px;
     }
-    
-    .map-title {
-      color: #FFFFFF;
-      width: 100%;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 40px;
-      text-align: center;
-      margin-left: 96px;
-      margin-bottom: 16px;
+    .yt-right { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 70px; }
+    .yt-brand { display: flex; align-items: center; gap: 16px; }
+    .yt-brand svg { width: 52px; height: 52px; }
+    .yt-hero { font-size: 124px; line-height: 1.0; white-space: nowrap; }
+    .yt-channel { display: flex; align-items: center; gap: 18px; }
+    .m8-logo { width: 60px; height: 60px; border-radius: 16px; }
+
+    /* ----------------- SHOP ----------------- */
+    #shopCard { --c1: #F4BAE9; --c2: #E0449A; --bar: #E0449A; }
+    .shop-stage { position: absolute; left: 0; top: 0; width: 660px; height: 100%; z-index: 1; }
+    .shop-item { position: absolute; bottom: -30px; height: auto; filter: drop-shadow(0 24px 30px rgba(17, 19, 15, 0.28)); }
+    .shop-item-1 { width: 520px; left: -50px; }
+    .shop-item-2 { width: 560px; left: 150px; }
+    .shop-info { position: absolute; left: 664px; right: 60px; top: 0; bottom: 20px; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+    .merch-text { font-size: 114px; white-space: nowrap; }
+    .pill {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      padding: 0 30px;
+      height: 68px;
+      border-radius: 34px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: 'M8Blk', sans-serif;
+      font-size: 27px;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
     }
 
+    /* ----------------- DOWNLOAD THE APP ----------------- */
+    #downloadTheApp { --c1: #E0449A; --c2: #FFB4DC; --bar: #E0449A; }
+    .phone-stage { position: absolute; left: 40px; top: 0; width: 380px; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 2; }
+    .phone {
+      position: relative;
+      width: 270px; height: 550px;
+      background: #000;
+      border-radius: 52px;
+      transform-style: preserve-3d;
+      animation: phoneRotation 24s infinite linear;
+      box-shadow: 0 24px 40px rgba(17, 19, 15, 0.35);
+    }
+    @keyframes phoneRotation {
+      0%   { transform: perspective(1200px) rotateY(-30deg) rotateX(6deg); }
+      25%  { transform: perspective(1200px) rotateY(0deg) rotateX(-6deg); }
+      50%  { transform: perspective(1200px) rotateY(30deg) rotateX(6deg); }
+      75%  { transform: perspective(1200px) rotateY(0deg) rotateX(-6deg); }
+      100% { transform: perspective(1200px) rotateY(-30deg) rotateX(6deg); }
+    }
+    .inner-bevel { position: absolute; inset: 2px; border: 2px solid #1b1b1b; border-radius: 50px; z-index: 5; }
+    .screen { position: absolute; inset: 14px; border-radius: 38px; background: #000; overflow: hidden; z-index: 10; }
+    .screen-image { width: 100%; height: 100%; object-fit: cover; }
+    .app-info { position: absolute; left: 470px; right: 60px; top: 0; bottom: 30px; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+    .app-promo { font-size: 84px; }
+    .app-row { display: flex; align-items: flex-start; gap: 24px; margin-top: 4px; }
+    .cta { align-self: center; font-size: 66px; line-height: 1.0; color: var(--accent); white-space: nowrap; margin-left: 10px; }
+    .qr-tile { white-space: nowrap; align-self: flex-start; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .qr-box {
+      width: 156px; height: 156px;
+      background: #fff;
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow: 0 14px 30px rgba(17, 19, 15, 0.16);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+    }
+    .qr-code { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .qr-label { font-size: 20px; line-height: 24px; letter-spacing: 0.12em; }
+
+    /* ----------------- FORTNITE MAP ----------------- */
+    #fortniteMapCard { --c1: #F77514; --c2: #FFC24A; --bar: #F77514; }
+    .fn-head { display: flex; justify-content: space-between; align-items: center; }
+    .fn-map { align-self: center; margin-top: 10px; width: 800px; }
+    .fortnite-map-image { width: 100%; height: auto; display: block; filter: drop-shadow(0 20px 28px rgba(17, 19, 15, 0.25)); }
+    .map-code-wrap { text-align: center; margin-top: 22px; }
     .map-code {
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 96px;
-      text-align: center;
-      background: linear-gradient(to bottom, #FF8C00, #F77514, #FF4500);
+      display: inline-block;
+      font-family: 'M8Tusker', sans-serif;
+      font-size: 116px;
+      line-height: 1.0;
+      letter-spacing: 0.02em;
+      background: linear-gradient(to bottom, #FF9A1F, #F77514 55%, #E8470C);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      text-shadow: none; /* Remove the previous text shadow */
     }
 
+    /* ----------------- RL CREATOR CODE ----------------- */
+    #rlSkinCard { --c1: #0B86D4; --c2: #8936FF; --bar: #0B86D4; }
+    .rl-head { display: flex; justify-content: space-between; align-items: center; }
+    .rl-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 56px; gap: 10px; }
+    .rl-car { height: 250px; width: auto; object-fit: contain; filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.5)); }
+    .rl-code-image { width: 1030px; height: auto; display: block; }
+    #rlSkinCard.has-car .rl-code-image { width: 800px; }
 
-    /* ----------------- Updated styles for date-time-fullscreen -----------------
-   Now includes game logo styling */
-
-    .date-time-fullscreen {
+    /* ----------------- TCL MONITOR ----------------- */
+    #tclMonitorCard { --c1: #836ECE; --c2: #C9BDF5; --bar: #836ECE; }
+    .tcl-monitor-image {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      z-index: 4;
-      opacity: 0;
-      transform: scale(0.8);
-      transition: opacity 0.83s ease, transform 0.83s ease;
-      background-color: rgba(255, 255, 255, 0.95);
-      border-radius: 40px;
+      left: 36px; bottom: 44px;
+      height: 536px; width: auto;
+      z-index: 2;
+      filter: drop-shadow(0 24px 30px rgba(17, 19, 15, 0.3));
     }
+    .tcl-info { position: absolute; left: 640px; right: 56px; top: 0; bottom: 20px; z-index: 2; display: flex; flex-direction: column; justify-content: center; }
+    .tcl-monitor-text { font-size: 146px; line-height: 1.0; white-space: nowrap; }
+    .tcl-monitor-text .highlight { color: #836ECE; }
 
-    .date-time-fullscreen.active {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .fullscreen-game-logo {
-      width: 320px;
-      height: auto;
-      margin-bottom: 48px;
-    }
-
-    .fullscreen-date, .fullscreen-time {
-      color: #2D2D2D;
-      font-family: 'HelveticaNeue-Bold', sans-serif;
-      text-align: center;
-    }
-
-    .fullscreen-date {
-      font-size: 96px;
-      margin-bottom: 24px;
-    }
-
-    .fullscreen-time {
-      font-size: 128px;
-      font-family: 'TuskerGrotesk', sans-serif;
-      letter-spacing: 2px;
-    }
-
-    /* Update the sequential animation styles to specify which elements should zoom */
-    .matchCard .game-logo,
-    .matchCard .live-logo-link,
-    .matchCard2 .game-logo,
-    .matchCard2 .live-logo-link {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.83s ease, transform 0.83s ease;
-    }
-
-    /* Regular fade-in animation without zoom for these elements */
-    .matchCard .date-text,
-    .matchCard .info-container,
-    .matchCard .match-name-container,
-    .matchCard2 .date-text,
-    .matchCard2 .info-container,
-    .matchCard2 .team-container,
-    .matchCard2 .match-name-container-small {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.83s ease, transform 0.83s ease;
-    }
-
-    /* Add these styles to position headers and footers for the slide-in effect */
-    .matchCard .card-header, .matchCard2 .card-header {
-      transform: translateY(-120px); /* Header height is 120px */
-      opacity: 0;
-      transition: transform 0.83s ease, opacity 0.83s ease;
-    }
-
-    .matchCard .card-footer, .matchCard2 .card-footer {
-      transform: translateY(120px); /* Footer height is 120px */
-      opacity: 0;
-      transition: transform 0.83s ease, opacity 0.83s ease;
-    }
-
-    /* When active, headers and footers will be in their normal position */
-    .card.active .card-header, .card.active .card-footer {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-    /* Make header elements immediately visible within the header */
-    .matchCard .card-header .game-logo, 
-    .matchCard .card-header .date-text,
-    .matchCard2 .card-header .game-logo,
-    .matchCard2 .card-header .date-text {
-      opacity: 1 !important; /* Override any opacity settings */
-      transform: none !important; /* Override any transform settings */
-    }
-
-    /* Same for footer elements */
-    .matchCard .card-footer .live-logo-link,
-    .matchCard2 .card-footer .live-logo-link {
-      opacity: 1 !important;
-      transform: none !important;
-    }
-
-    /* ----------------- PHONE ANIMATION ----------------- */
-    .phone {
-      position: relative;
-      width: 280px;
-      height: 570px;
-      background-color: black;
-      border-radius: 53px;
-      overflow: visible;
-      transform-style: preserve-3d;
-      animation: phoneRotation 24s infinite linear;
-      box-shadow: 0px 12px 18px rgba(0, 0, 0, 0.45);
-    }
-
-    @keyframes phoneRotation {
-      0% { transform: perspective(1200px) rotateY(-35deg) rotateX(8deg); }
-      25% { transform: perspective(1200px) rotateY(0deg) rotateX(-8deg); }
-      50% { transform: perspective(1200px) rotateY(35deg) rotateX(8deg); }
-      75% { transform: perspective(1200px) rotateY(0deg) rotateX(-8deg); }
-      100% { transform: perspective(1200px) rotateY(-35deg) rotateX(8deg); }
-    }
-
-    .inner-bevel {
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      right: 2px;
-      bottom: 2px;
-      border: 2px solid black;
-      border-radius: 51px;
-      z-index: 5;
-    }
-
-    .screen {
-      position: absolute;
-      top: 15px;
-      left: 15px;
-      right: 15px;
-      bottom: 15px;
-      border-radius: 39px;
-      background-color: #000;
-      overflow: hidden;
-      z-index: 10;
-    }
-
-    .screen-image {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* ----------------- LOADING INDICATOR ----------------- */
-    .loading {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background-color: transparent;
-      color: transparent;
-      font-size: 24px;
-      z-index: 100;
-    }
-
-    .spinner {
-      width: 50px;
-      height: 50px;
-      border: 5px solid rgba(255, 255, 255, 0);
-      border-radius: 50%;
-      border-top-color: white;
-      animation: spin 1s ease-in-out infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* ----------------- SEQUENTIAL ANIMATION STYLES -----------------
-         Change the CSS transition durations below (these values control how quickly each element fades in)
-         and modify the delays in the JS functions to adjust the pause between each element's animation.
-         (They are currently set based on the following:
-            - MatchCard/MatchCard2 elements: transition 2.5s → now 0.83s (2.5/3)
-            - YouTube thumbnail: 2.5s → now 0.83s; YouTube title/side-info: 1.5s → now 0.5s;
-            - ShopCard shop-items: 2s → now 0.67s; ShopCard side-info: 1.5s → now 0.5s;
-            - DownloadTheApp phone: 2s → now 0.67s; DownloadTheApp promo texts: 1.5s → now 0.5s.)
-    */
-    /* Updated version that only targets body elements */
-    .matchCard .card-body .info-container,
-    .matchCard .card-body .match-name-container,
-    .matchCard2 .card-body .info-container,
-    .matchCard2 .card-body .team-container,
-    .matchCard2 .card-body .match-name-container-small {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.83s ease, transform 0.83s ease;
-    }
-
-    /* Game logo needs special handling as it's in the header */
-    .card-header .game-logo {
-      opacity: 1; /* This will be controlled by the header's opacity now */
-      transition: transform 0.83s ease; /* Keep only for zoom effect */
-    }
-
-    /* Live logo link needs special handling as it's in the footer */
-    .card-footer .live-logo-link {
-      opacity: 1; /* This will be controlled by the footer's opacity now */
-      transition: transform 0.83s ease; /* Keep only for zoom effect */
-    }
-    
-    #youtubeCard .youtube-thumbnail {
-      opacity: 0;
-      transform: scale(1.3);
-      transition: opacity 0.83s ease, transform 0.83s ease;
-    }
-    
-    #youtubeCard .youtube-title {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-    
-    #youtubeCard .side-info {
-      opacity: 0;
-      transform: translateX(30px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-    
-    #shopCard .shop-item {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(1.3);
-      transition: opacity 0.67s ease, transform 0.67s ease;
-    }
-    
-    #shopCard .side-info {
-      opacity: 0;
-      transform: translateX(30px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-    
-    #downloadTheApp .phone {
-      opacity: 0;
-      transform: perspective(1200px) rotateY(-35deg) rotateX(8deg) scale(0.9);
-      transition: opacity 0.67s ease, transform 0.67s ease;
-    }
-    
-    #downloadTheApp .app-promo-text-1,
-    #downloadTheApp .qr-codes-container,
-    #downloadTheApp .app-promo-text-2 {
-      opacity: 0;
-      transform: translateY(30px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-
-    #fortniteMapCard {
-      background-color: #F77514;
-    }
-
-    #fortniteMapCard .background-image {
-      background-image: url('https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20Map%20Fortnite/BACKGROUND.png');
-      background-size: contain;
-      background-position: center;
-      opacity: 1; /* Make sure it's fully visible */
-    }
-
-    #fortniteMapCard .fortnite-map-image {
-        opacity: 0;
-        transform: scale(1.3);
-        transition: opacity 0.83s ease, transform 0.83s ease;
-    }
-
-    #fortniteMapCard .map-info-container,
-    #fortniteMapCard .map-code {
-        opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-
-    #fortniteMapCard .map-code {
-        opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-
-
-    /* ----------------- RL SKIN CARD STYLES ----------------- */
-    #rlSkinCard {
-      background-color: #232323;
-      overflow: hidden;
-    }
-
-    #rlSkinCard .background-image {
-      background-image: url('https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20Rocket%20League%20Skin/RLgrass.webp');
-      background-size: cover;
-      background-position: center;
-      filter: blur(16px) brightness(0.3);
-      position: absolute;
-      top: -10px;
-      left: -10px;
-      right: -10px;
-      bottom: -10px;
-      z-index: 0;
-    }
-
-    #rlSkinCard .rl-decal-image {
-      position: absolute;
-      width: auto;
-      height: 90%;
-      object-fit: contain;
-      opacity: 1;
-      transform: scale(1);
-      transition: all 1s ease;
-      top: 5%;
-      left: 22%;
-    }
-
-    #rlSkinCard .rl-decal-image.shrunk {
-      width: auto;
-      height: 50%;
-      top: 3%;
-      left: 35%;
-    }
-
-    #rlSkinCard .rl-creator-code-image {
-      position: absolute;
-      width: 100%;
-      height: 50%;
-      object-fit: contain;
-      opacity: 1;
-      transform: translateY(100%);
-      transition: transform 1s ease;
-      bottom: 0;
-      left: 0;
-    }
-
-    #rlSkinCard .rl-creator-code-image.visible {
-      transform: translateY(0);
-    }
-
-    #rlSkinCard .rl-advertisement {
-      color: #5f5f5f;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 32px;
-      position: absolute;
-      left: -72px;
-      top: 22%;
-      transform: translateY(-50%) rotate(-90deg);
-      opacity: 0;
-      z-index: 10;
-      text-align: center;
-      transition: opacity 0.83s ease, transform 0.83s ease;
-      white-space: nowrap;
-    }
-
-    /* ----------------- TCL MONITOR CARD STYLES ----------------- */
-    #tclMonitorCard {
-      background-color: transparent;
-    }
-
-    #tclMonitorCard .background-image {
-      background-image: url('https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/ending-bg.jpg');
-      background-size: cover;
-      background-position: center;
-      opacity: 1;
-    }
-
-    #tclMonitorCard .tcl-monitor-image {
-      position: absolute;
-      width: auto;
-      height: 90%;
-      object-fit: contain;
-      opacity: 0;
-      transform: scale(1.3);
-      transition: opacity 0.83s ease, transform 0.83s ease, height 0.5s ease, top 0.5s ease;
-      top: 5%;
-      left: 50%;
-      transform: translateX(-50%) scale(1.3);
-    }
-
-    #tclMonitorCard .tcl-monitor-image.shrunk {
-      height: 70%;
-      top: 6%;
-    }
-
-    #tclMonitorCard .tcl-monitor-text {
-      position: absolute;
-      width: 100%;
-      text-align: center;
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-      bottom: 6%;
-      left: 0;
-      font-family: 'HelveticaBoldExtended', sans-serif;
-      font-size: 80px;
-      color: #ededed;
-    }
-
-    #tclMonitorCard .tcl-monitor-text .highlight {
-      color: #836ece;
-    }
-
-    /* ----------------- VCT BUNDLE CARD STYLES ----------------- */
-    #vctBundleCard {
-      background-color: #1c1c1c;
-    }
-
-    #vctBundleCard .vct-bundle-video {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 40px;
-      border: 8px solid #fc42fb;
-    }
-
-    /* ----------------- JERSEY 2026 CARD STYLES ----------------- */
-    #jersey2026Card {
-      background-color: #1c1c1c;
-    }
-
-    #jersey2026Card .jersey2026-video {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 40px;
-      border: 8px solid #f4bae9;
-    }
-
-    #coDJersey2026Card {
-      background-color: #1c1c1c;
-    }
-
-    #coDJersey2026Card .background-image {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-image: url('https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Maillot%20CoD%2026/bg.png');
-      background-size: cover;
-      background-position: center;
-      border-radius: 40px;
-    }
-
-    #coDJersey2026Card .cod-jersey-text {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 90%;
-      height: auto;
-      object-fit: contain;
-      transform: translate(-50%, calc(-50% - 120px)) scale(0.9);
-      opacity: 0;
-      transition: opacity 0.8s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 3;
-    }
-
-    #coDJersey2026Card .cod-jersey-text.visible {
-      opacity: 1;
-      transform: translate(-50%, calc(-50% - 120px)) scale(1);
-    }
-
-    #coDJersey2026Card .cod-jersey-text.shifted {
-      opacity: 1;
-      transform: translate(-50%, -162%) scale(0.82);
-    }
-
-    #coDJersey2026Card .cod-jersey-badge {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 60%;
-      height: auto;
-      object-fit: contain;
-      transform: translate(-50%, calc(-50% + 160px)) scale(0.95);
-      opacity: 0;
-      transition: opacity 0.8s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 5;
-    }
-
-    #coDJersey2026Card .cod-jersey-badge.visible {
-      opacity: 1;
-      transform: translate(-50%, calc(-50% + 140px)) scale(1);
-    }
-
-    #coDJersey2026Card .cod-jersey-badge.shifted {
-      opacity: 1;
-      transform: translate(-50%, 75%) scale(1);
-    }
-
-    #coDJersey2026Card .cod-jersey-video {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      transform: translate(-50%, 120%) scale(0.82);
-      opacity: 0;
-      transition: opacity 0.6s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 4;
-    }
-
-    #coDJersey2026Card .cod-jersey-video.active {
-      opacity: 1;
-      transform: translate(-50%, -47.5%) scale(0.82);
-    }
-
+    /* ----------------- LOADING ----------------- */
+    .loading { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; background: transparent; color: transparent; font-size: 24px; z-index: 100; }
+    .spinner { width: 50px; height: 50px; border: 5px solid rgba(255, 255, 255, 0); border-radius: 50%; border-top-color: white; animation: spin 1s ease-in-out infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body style="background-color: transparent;">
-  <svg width="0" height="0" style="position: absolute;">
-    <defs>
-      <filter id="colorize-white">
-        <feFlood flood-color="#FFFFFF" result="white-color"/>
-        <feComposite in="white-color" in2="SourceAlpha" operator="in" result="white-shape"/>
-        <feComposite in="white-shape" in2="SourceGraphic" operator="over"/>
-      </filter>
-      <filter id="colorize-dark">
-        <feFlood flood-color="#2D2D2D" result="dark-color"/>
-        <feComposite in="dark-color" in2="SourceAlpha" operator="in" result="dark-shape"/>
-        <feComposite in="dark-shape" in2="SourceGraphic" operator="over"/>
-      </filter>
-    </defs>
-  </svg>
   <div class="loading">
     <div class="spinner"></div>
   </div>
-  
+
   <div class="carousel-container">
-    <!-- Cards will be dynamically loaded here -->
+    <!-- Les cartes sont chargées dynamiquement ici -->
   </div>
 
   <script type="module">
-    // Global API credentials and cache
+    // =====================================================================
+    // CONFIG
+    // =====================================================================
     const TWITCH_CLIENT_ID = '0owgszl3jt5xi963so52m91f92sdgd';
     const TWITCH_CLIENT_SECRET = 'kpdjs0mxt7bub8fky4eq5mn1cduro4';
     const YOUTUBE_API_KEY = 'AIzaSyCxZwYO46mdurmZ6W4bt7n_lTX_4ys5uus';
+    const SUPABASE_URL = 'https://gmrxbbhhyyrtmsftofdp.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdtcnhiYmhoeXlydG1zZnRvZmRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDc0MDAxNTEsImV4cCI6MjAyMjk3NjE1MX0.JYVVlCII2iL97cevWvQi0Hlz0Gt_nZjonb9ApnNDscc';
     const profilePictureCache = {};
 
-    // -------------------------------
-    // ANIMATION DURATION PARAMETERS:
-    // Adjust these constants to control the animation speeds and delays.
-    const FADE_IN_DURATION = 0;         // in ms: New fade-in duration
-    const SHORT_TRANSITION_DURATION = 0;  // in ms: For YouTube title/side-info
-    const SHOP_ITEM_DURATION = 0;         // in ms: For shop items
-    const DOWNLOAD_PHONE_DURATION = 0;    // in ms: For DownloadTheApp phone
-    const ZOOM_DURATION = 500;              // in ms: Duration of the zoom effect
-    const ZOOM_SCALE = 1.3;                // Zoom scale factor (1.3 times bigger)
-    const SEQUENTIAL_DELAY = 2000;          // in ms: Delay between each element's animation
-    // -------------------------------
-    // Animation delay configuration for MatchCard and MatchCard2
-    const MatchCardTimings = {
-    // Fullscreen animation
-    fullscreenDuration: 5000,               // How long the fullscreen date/time stays visible
-    fullscreenFadeOutDuration: 200,         // How long it takes for fullscreen to fade out
-    fullscreenLogoZoomDelay: 1000,          // When to apply zoom effect to fullscreen logo
-    
-    // Header/Footer animations
-    headerSlideInDelay: 0,                  // Delay before header slides in after fullscreen fades
-    headerLogoZoomDelay: 300,               // Delay before zooming the header logo after it appears
-    footerSlideInDelay: 2000,               // Delay before footer slides in after header
-    footerLogoZoomDelay: 300,               // Delay before zooming the footer logo after it appears
-    
-    // Body elements animation
-    bodyElementsStartDelay: 2000,           // Delay before body elements start animating after footer
-    
-    // MatchCard specific timings
-    matchCard: {
-        elementDelay: 2000,                   // Delay between each element animation
-    },
-    
-    // MatchCard2 specific timings
-    matchCard2: {
-        infoContainerDelay: 0,                // Delay for info container animation
-        teamContainersDelay: 2000,            // Delay for team containers animation
-        matchNameDelay: 2000                  // Delay for match name container animation
-    }
+    // Voiture Rocket League : on n'a pas encore le PNG de la nouvelle voiture.
+    // Dès que c'est le cas, mettre son URL ici : elle apparaîtra au-dessus du
+    // code créateur (rien d'autre à changer).
+    const RL_CAR_IMAGE_URL = '';
+
+    // Paramètres d'URL (utilisés par preview.html, sans effet en production) :
+    //   ?only=match|match2|youtube|shop|app|fortnite|rl|tcl   -> une seule carte, en boucle
+    //   ?demo=1                                               -> matchs fictifs (dates relatives à aujourd'hui)
+    //   ?fast=1                                               -> durées raccourcies pour vérifier la boucle vite
+    const PARAMS = new URLSearchParams(location.search);
+    const ONLY = PARAMS.get('only');
+    const DEMO = PARAMS.has('demo');
+    const FAST = PARAMS.has('fast');
+
+    // Durée d'affichage de chaque carte (ms). "matchCard" couvre toutes les cartes match.
+    const CARD_DURATIONS = {
+      default:         23000,
+      matchCard:       23000,
+      youtubeCard:     23000,
+      shopCard:        23000,
+      downloadTheApp:  17000,
+      fortniteMapCard: 17000,
+      rlSkinCard:      17000,
+      tclMonitorCard:  17000,
     };
+    const FAST_DURATION = 8500;
+    const TZ = 'Europe/Paris';
 
-    // Function to adjust font size in the shop URL container
-    function adjustShopUrlFontSize() {
-      const container = document.querySelector('.shop-url-container');
-      const textElement = document.querySelector('.shop-url');
-      if (!container || !textElement) return;
-      textElement.style.fontSize = '32px';
-      const containerWidth = container.clientWidth;
-      const textWidth = textElement.scrollWidth;
-      if (textWidth > containerWidth - 20) {
-        const ratio = (containerWidth - 20) / textWidth;
-        const newFontSize = Math.floor(32 * ratio);
-        textElement.style.fontSize = `${newFontSize}px`;
-      }
-    }
-    window.addEventListener('resize', adjustShopUrlFontSize);
+    // =====================================================================
+    // HELPERS
+    // =====================================================================
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-    // Extract channel name from URL
     function extractChannelName(url) {
-      if (!url) return "";
+      if (!url) return '';
       const regex = /^(?:https?:\/\/)?(?:www\.)?(?:twitch\.tv\/|youtube\.com\/@)([^\/?]+)/i;
       const match = url.match(regex);
       if (match) return match[1];
-      // For non-Twitch/YouTube URLs, strip protocol and www.
       return url.replace(/^https?:\/\//, '').replace(/^www\./, '');
     }
 
-    // Get platform logo URL. If no URL is provided, force Twitch logo.
+    // Logo de plateforme. Sans URL, on force le logo Twitch.
     function getPlatformLogo(url) {
-      const twitchLogoURL = "https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets//twitch_colored_logo.png";
+      const twitchLogoURL = 'https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets//twitch_colored_logo.png';
       if (!url) return twitchLogoURL;
-      const youtubeLogoURL = "https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets//youtube_colored_logo.png";
-      if (url.toLowerCase().includes("youtube")) {
-        return youtubeLogoURL;
-      } else if (url.toLowerCase().includes("twitch")) {
-        return twitchLogoURL;
-      }
-      return "";
+      const youtubeLogoURL = 'https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets//youtube_colored_logo.png';
+      if (url.toLowerCase().includes('youtube')) return youtubeLogoURL;
+      if (url.toLowerCase().includes('twitch')) return twitchLogoURL;
+      return '';
     }
 
-    // Apply a zoom effect to an element after its animation
-    function applyZoomEffect(el, zoomDuration = ZOOM_DURATION) {
-      const finalTransform = el.style.transform;
-      let zoomTransform = finalTransform;
-      if(finalTransform.includes("scale(")){
-        zoomTransform = finalTransform.replace(/scale\(\s*1(?:\.0+)?\s*\)/, `scale(${ZOOM_SCALE})`);
-      } else {
-        zoomTransform = finalTransform + ` scale(${ZOOM_SCALE})`;
-      }
-      el.style.transition = `transform ${zoomDuration}ms ease`;
-      el.style.transform = zoomTransform;
-      setTimeout(() => {
-        el.style.transform = finalTransform;
-      }, zoomDuration);
+    // ---- Dates (toujours en Europe/Paris) ----
+    function parisParts(d) {
+      const parts = new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+      const o = {};
+      parts.forEach((p) => { o[p.type] = p.value; });
+      return o;
+    }
+    const dayKey = (d) => { const p = parisParts(d); return `${p.year}-${p.month}-${p.day}`; };
+
+    // Comme l'app : un petit mot ("Ce soir", "Demain", "Jeudi"), le jour en
+    // haut à droite ("Jeu 10 Déc") et l'heure en grand.
+    function formatWhen(iso, isTimeTbc) {
+      const d = new Date(iso);
+      const now = new Date();
+      const tomorrow = new Date(now.getTime() + 24 * 3600 * 1000);
+      const p = parisParts(d);
+      const hour = parseInt(p.hour, 10) % 24;
+
+      let kicker;
+      if (dayKey(d) === dayKey(now)) kicker = hour >= 18 ? 'Ce soir' : "Aujourd'hui";
+      else if (dayKey(d) === dayKey(tomorrow)) kicker = 'Demain';
+      else kicker = cap(d.toLocaleDateString('fr-FR', { weekday: 'long', timeZone: TZ }));
+
+      const dayLabel = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ })
+        .replace(/\./g, '').split(' ').map(cap).join(' ');
+      const time = isTimeTbc ? 'TBC' : `${String(hour).padStart(2, '0')}H${p.minute}`;
+      return { kicker, dayLabel, time };
     }
 
-    // Get Accessible Color
-    function isColorLight(hexColor) {
-      // Remove # if present
-      hexColor = hexColor.toUpperCase();
-
-      // Special case handling for your specific colors
-      if (hexColor === "#8936FF") { //RL
-        return false;
-      } else if (hexColor === "#F77514") { //Fortnite
-        return true;
-      } else if (hexColor === "#39B8FF") { //LOL
-        return true;
-      } else if (hexColor === "#EE0073") { //Valorant
-        return true;
-      } else if (hexColor === "#55E6A6") { //TFT
-        return true;
-      } else if (hexColor === "#FEB200") { //AOE
-        return true;
-      } else if (hexColor === "#EC8FFF") { //COD
-        return true;
-      } else if (hexColor === "#CEF930") { //WZ
-        return true;
+    // ---- Supabase (REST direct : plus de dépendance à un CDN) ----
+    async function sb(table, query) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      });
+      if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`);
+      return res.json();
+    }
+    const gameCache = {};
+    const teamCache = {};
+    async function fetchGameById(id) {
+      if (id == null) return null;
+      if (!(id in gameCache)) {
+        try { gameCache[id] = (await sb('games', `select=*&id=eq.${id}&limit=1`))[0] || null; }
+        catch (e) { console.error(`Error fetching game ${id}:`, e); return null; }
       }
-      
-      // Convert to RGB
-      const r = parseInt(hexColor.substr(0, 2), 16) / 255;
-      const g = parseInt(hexColor.substr(2, 2), 16) / 255;
-      const b = parseInt(hexColor.substr(4, 2), 16) / 255;
-      
-      // Calculate perceived brightness using common formula
-      // (0.299*R + 0.587*G + 0.114*B)
-      const brightness = 0.299 * r + 0.587 * g + 0.114 * b;
-      
-      // Return true if the color is light (brightness > 0.35)
-      return brightness > 0.5;
+      return gameCache[id];
+    }
+    async function fetchTeamById(id) {
+      if (id == null) return null;
+      if (!(id in teamCache)) {
+        try { teamCache[id] = (await sb('teams', `select=*&id=eq.${id}&limit=1`))[0] || null; }
+        catch (e) { console.error(`Error fetching team ${id}:`, e); return null; }
+      }
+      return teamCache[id];
+    }
+    async function fetchUpcomingMatches() {
+      if (DEMO) return demoMatches();
+      try {
+        return await sb('matches', `select=*&live_datetime=gt.${encodeURIComponent(new Date().toISOString())}&order=live_datetime.asc&limit=3`);
+      } catch (e) {
+        console.error('Error fetching matches:', e);
+        return [];
+      }
+    }
+    async function fetchLatestYoutubeVideo() {
+      try {
+        return (await sb('youtube_videos', 'select=*&order=post_date.desc&limit=1'))[0] || null;
+      } catch (e) {
+        console.error('Error fetching latest youtube video:', e);
+        return null;
+      }
     }
 
-    // Update the createMatchCardHTML function to include the game logo in the date-time-fullscreen
-    function createMatchCardHTML(match, game) {
-      const { date, time } = formatDateTime(match.live_datetime);
+    // Matchs fictifs pour les aperçus : un duel ce soir, un match "solo" demain,
+    // un autre dans trois jours (vraies équipes / vrais jeux de la base).
+    function demoMatches() {
+      const at = (daysFromNow, hourParis) => {
+        const base = new Date(Date.now() + daysFromNow * 86400000);
+        const p = parisParts(base);
+        const guess = new Date(`${p.year}-${p.month}-${p.day}T${String(hourParis).padStart(2, '0')}:00:00Z`);
+        const offsetH = parseInt(parisParts(guess).hour, 10) - hourParis; // 1 ou 2 selon l'heure d'été
+        return new Date(guess.getTime() - ((offsetH + 24) % 24) * 3600 * 1000).toISOString();
+      };
+      return [
+        { id: 'demo1', game_id: 1, team_a_id: 1, team_b_id: 53, name: 'Kick Off Londres - Play-ins', live_datetime: at(0, 21), twitch_live_link: 'twitch.tv/itachi' },
+        { id: 'demo2', game_id: 2, team_a_id: 1, team_b_id: null, name: 'Performance Cup - Round 1', live_datetime: at(1, 17), twitch_live_link: 'twitch.tv/snayzy' },
+        { id: 'demo3', game_id: 10, team_a_id: 1, team_b_id: null, name: 'Warzone - Heads of Hajin', live_datetime: at(3, 18), twitch_live_link: 'twitch.tv/chowh1' },
+      ];
+    }
+
+    // =====================================================================
+    // CARTES — gabarits HTML
+    // =====================================================================
+    function createMatchCardHTML(match, game, teamB) {
+      const when = formatWhen(match.live_datetime, match.is_time_tbc);
       const twitchLink = match.twitch_live_link;
-      const channelName = twitchLink ? extractChannelName(twitchLink).toUpperCase() : "GENTLE MATES";
+      const channelName = twitchLink ? extractChannelName(twitchLink).toUpperCase() : 'GENTLE MATES';
       const platformLogo = getPlatformLogo(twitchLink);
-      const gameLogoURL = game?.dark_logo_url || "";
-      const gameColor = game?.secondary_color || "#F77514";
+      const c1 = game?.primary_color || '#E0449A';
+      const c2 = game?.secondary_color || c1;
+      const picto = game?.black_pictogram_url || game?.colored_pictogram_url || '';
+      const pictoTint = Boolean(game?.black_pictogram_url); // pictogramme noir -> encre claire en thème sombre
+      const hasOpponent = Boolean(teamB);
+      const headline = hasOpponent ? teamB.name : match.name;
+      // Thème sombre : logo blanc de l'équipe, sinon son logo noir passé en blanc
+      const logo = hasOpponent ? (teamB.white_logo_url || teamB.dark_logo_url || '') : '';
+      const logoTint = hasOpponent && !teamB.white_logo_url;
+      const kind = hasOpponent ? 'matchCard2' : 'matchCard';
 
-      // Determine which filter to use based on the background color
-      const filterClass = isColorLight(gameColor) ? "filter: url(#colorize-dark)" : "filter: url(#colorize-white)";
-      
-      // Determine text color based on background color
-      const isLight = isColorLight(gameColor);
-      const textColor = isLight ? "#2D2D2D" : "#FFFFFF";
-      
       return `
-        <div id="matchCard-${match.id}" class="card matchCard">
-          <div class="background-image"></div>
-          <div class="date-time-fullscreen">
-            <div class="background-image"></div>
-            <img class="fullscreen-game-logo" src="${gameLogoURL}" alt="Game Logo">
-            <div class="fullscreen-date">${date}</div>
-            <div class="fullscreen-time">${time}</div>
-          </div>
-          <div class="card-header" style="background-color: ${gameColor};">
-            <img class="game-logo" src="${gameLogoURL}" alt="Game Logo" style="${filterClass}">
-            <div class="date-text" style="color: ${textColor};">${date}</div>
-          </div>
-          <div class="card-body row">
-            <div class="match-name-container">
-              <div class="match-name">${match.name}</div>
-            </div>
-            <div class="info-container" style="background-color: ${gameColor};">
-              <div class="info-text" style="color: ${textColor};">${time}</div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <div class="live-logo-link" data-channel-url="${twitchLink || ''}">
-              ${platformLogo ? `<img class="platform-logo" src="${platformLogo}" alt="Platform Logo">` : ''}
-              <div class="channel${platformLogo ? '' : ' channel-url'}">${channelName}</div>
-              ${platformLogo ? `<img class="profile-picture" src="" alt="Profile Picture">` : ''}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // Update the createMatchCard2HTML function to include the game logo in the date-time-fullscreen
-    function createMatchCard2HTML(match, game, teamA, teamB) {
-      const { date, time } = formatDateTime(match.live_datetime);
-      const twitchLink = match.twitch_live_link;
-      const channelName = twitchLink ? extractChannelName(twitchLink).toUpperCase() : "GENTLE MATES";
-      const platformLogo = getPlatformLogo(twitchLink);
-      const gameLogoURL = game?.dark_logo_url || "";
-      const gameColor = game?.secondary_color || "#EE0073";
-
-      // Determine which filter to use based on the background color
-      const filterClass = isColorLight(gameColor) ? "filter: url(#colorize-dark)" : "filter: url(#colorize-white)";
-      
-      // Determine text color based on background color
-      const isLight = isColorLight(gameColor);
-      const textColor = isLight ? "#2D2D2D" : "#FFFFFF";
-      
-      const teamAName = teamA?.name || "Team A";
-      const teamBName = teamB?.name || "Team B";
-      const teamALogoURL = teamA?.dark_logo_url || "";
-      const teamBLogoURL = teamB?.dark_logo_url || "";
-      
-      return `
-        <div id="matchCard2-${match.id}" class="card matchCard2">
-          <div class="background-image"></div>
-          <div class="date-time-fullscreen">
-            <div class="background-image"></div>
-            <img class="fullscreen-game-logo" src="${gameLogoURL}" alt="Game Logo">
-            <div class="fullscreen-date">${date}</div>
-            <div class="fullscreen-time">${time}</div>
-          </div>
-          <div class="card-header" style="background-color: ${gameColor};">
-            <img class="game-logo" src="${gameLogoURL}" alt="Game Logo" style="${filterClass}">
-            <div class="date-text" style="color: ${textColor};">${date}</div>
-          </div>
-          <div class="card-body column">
-            <div class="body-container">
-              <div class="team-container">
-                <img class="team-logo" src="${teamALogoURL}" alt="${teamAName} Logo">
-                <div class="team-name">${teamAName}</div>
+        <div id="${kind}-${match.id}" class="card dark ${kind}" style="--c1:${c1};--c2:${c2};--bar:${c1};">
+          <div class="wash"><i></i><i></i></div>
+          <div class="content">
+            <div class="m-head r" style="--i:0">
+              <div class="m-game">
+                ${picto ? `<img class="picto${pictoTint ? ' tint' : ''}" src="${esc(picto)}" alt="">` : ''}
+                <div class="label">${esc(game?.name || '')}</div>
               </div>
-              <div class="info-container" style="background-color: ${gameColor};">
-                <div class="info-text" style="color: ${textColor};">${time}</div>
+              <div class="label muted m-day">${esc(when.dayLabel)}</div>
+            </div>
+            <div class="m-body">
+              <div class="m-when r" style="--i:1">
+                <div class="kicker">${esc(when.kicker)}</div>
+                <div class="figure">${esc(when.time)}</div>
               </div>
-              <div class="team-container">
-                <img class="team-logo" src="${teamBLogoURL}" alt="${teamBName} Logo">
-                <div class="team-name">${teamBName}</div>
+              <div class="m-who r" style="--i:2">
+                <div class="m-who-text">
+                  ${hasOpponent ? '<div class="kicker">VS</div>' : ''}
+                  <span class="tusker headline" data-fit="${hasOpponent ? '104,56,2' : '92,48,3'}">${esc(headline)}</span>
+                </div>
+                ${logo ? `<img class="m-logo${logoTint ? ' tint' : ''}" src="${esc(logo)}" alt="${esc(teamB?.name)}">` : ''}
               </div>
             </div>
-            <div class="match-name-container-small">
-              <div class="match-name-small">${match.name}</div>
+            ${hasOpponent ? `<div class="m-name r" style="--i:3">${esc(match.name)}</div>` : ''}
+            <div class="m-foot r" style="--i:4">
+              <div class="live-logo-link" data-channel-url="${esc(twitchLink || '')}">
+                ${platformLogo ? `<img class="platform-logo" src="${platformLogo}" alt="">` : ''}
+                <div class="channel${platformLogo ? '' : ' channel-url'}">${esc(channelName)}</div>
+                ${platformLogo ? '<img class="profile-picture" src="" alt="">' : ''}
+              </div>
             </div>
           </div>
-          <div class="card-footer">
-            <div class="live-logo-link" data-channel-url="${twitchLink || ''}">
-              ${platformLogo ? `<img class="platform-logo" src="${platformLogo}" alt="Platform Logo">` : ''}
-              <div class="channel${platformLogo ? '' : ' channel-url'}">${channelName}</div>
-              ${platformLogo ? `<img class="profile-picture" src="" alt="Profile Picture">` : ''}
-            </div>
-          </div>
-        </div>
-      `;
+          <div class="bar" style="--i:5"></div>
+        </div>`;
     }
 
-    // Function to adjust the title font size based on text length
-    function adjustYoutubeTitleSize() {
-      const titleElement = document.querySelector('#youtubeCard .youtube-title');
-      if (!titleElement) return;
-      
-      // Reset to original size first
-      titleElement.classList.remove('small', 'smaller', 'smallest');
-      
-      // Clone the element and make it invisible to check real height
-      const clone = titleElement.cloneNode(true);
-      clone.style.visibility = 'hidden';
-      clone.style.position = 'absolute';
-      clone.style.width = titleElement.offsetWidth + 'px';
-      clone.style.height = 'auto';
-      clone.style.maxHeight = 'none';
-      clone.style.display = 'block'; // Ensure it's block to get correct height
-      document.body.appendChild(clone);
-      
-      // Check the actual height
-      const height = clone.offsetHeight;
-      
-      // Remove the clone
-      document.body.removeChild(clone);
-      
-      // Determine which size class to apply based on approximate line count
-      // Using original line height (34px) to estimate number of lines
-      const lineCount = height / 34;
-      
-      if (lineCount > 3.5) {
-        titleElement.classList.add('smallest');
-      } else if (lineCount > 2.8) {
-        titleElement.classList.add('smaller');
-      } else if (lineCount > 2) {
-        titleElement.classList.add('small');
-      }
-      
-      // Add a title attribute to show full text on hover
-      titleElement.title = titleElement.textContent;
-    }
-
-    // Create HTML for YoutubeCard
     function createYoutubeCardHTML(videoData) {
       const youtubeId = videoData.youtube_id;
-      const title = videoData.title_fr;
       const postDate = new Date(videoData.post_date);
       const threeDaysAgo = new Date();
       threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
-      const newVideoText = postDate > threeDaysAgo ? "NOUVELLE VIDÉO" : "DERNIÈRE VIDÉO";
+      const newVideoText = postDate > threeDaysAgo ? 'NOUVELLE VIDÉO' : 'DERNIÈRE VIDÉO';
       return `
         <div id="youtubeCard" class="card">
-          <div class="card-header">
-            <div class="youtube-icon-container">
-              <svg width="80" height="80" viewBox="0 0 24 24" style="align-self: center;">
-                <path
-                  fill="#B20000"
-                  d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.01 2.01 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.01 2.01 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31 31 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.01 2.01 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A100 100 0 0 1 7.858 2zM6.4 5.209v4.818l4.157-2.408z"
-                />
-                <path fill="#FF0000" d="M6.4 5.209v4.818l4.157-2.408z" />
-              </svg>
-            </div>
-            <div class="youtube-text">YOUTUBE</div>
-          </div>
-          <div class="card-body row">
-            <div class="background-image"></div>
-            <div class="youtube-card-container">
-              <img class="youtube-thumbnail" src="https://i.ytimg.com/vi/${youtubeId}/sddefault.jpg" alt="YouTube Thumbnail" data-youtube-id="${youtubeId}">
-              <div class="youtube-title">${title}</div>
-            </div>
-            <div class="side-info">
-              <div class="channel-info">
-                <img class="m8-logo" src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/M8_Pink_2026.png" alt="M8 Logo">
-                <div class="channel-name">GENTLE MATES</div>
+          <div class="wash"><i></i><i></i></div>
+          <div class="content">
+            <div class="yt-left">
+              <div class="yt-thumb-wrap r zoom" style="--i:0">
+                <img class="youtube-thumbnail" src="https://i.ytimg.com/vi/${esc(youtubeId)}/sddefault.jpg" alt="" data-youtube-id="${esc(youtubeId)}">
               </div>
-              <div class="new-video">
-                <div class="new-video-text">${newVideoText}</div>
+              <div class="youtube-title r" style="--i:2" data-fit="32,20,2">${esc(videoData.title_fr)}</div>
+            </div>
+            <div class="yt-right">
+              <div class="yt-brand r from-right" style="--i:1">
+                <svg viewBox="0 0 24 24"><path fill="#FF0000" d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.01 2.01 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.01 2.01 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31 31 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.01 2.01 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A100 100 0 0 1 7.858 2zM6.4 5.209v4.818l4.157-2.408z"/></svg>
+                <div class="label">YouTube</div>
+              </div>
+              <div class="tusker yt-hero r from-right" style="--i:2" data-fit="124,70,2">${newVideoText.replace(' ', '<br>')}</div>
+              <div class="yt-channel r from-right" style="--i:3">
+                <img class="m8-logo" src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/M8_Pink_2026.png" alt="">
+                <div class="label">Gentle Mates</div>
               </div>
             </div>
           </div>
-        </div>
-      `;
+          <div class="bar" style="--i:5"></div>
+        </div>`;
     }
 
-    // Create HTML for FortniteMapCard
     function createFortniteMapCardHTML() {
       return `
         <div id="fortniteMapCard" class="card">
-            <div class="background-image"></div>
-            <div class="fortnite-image-container">
-              <div class="advertisement">PUBLICITÉ</div>
+          <div class="wash"><i></i><i></i></div>
+          <div class="content">
+            <div class="fn-head r" style="--i:0">
+              <div class="label">Map Fortnite Gentle Mates</div>
+              <div class="label muted">Publicité</div>
+            </div>
+            <div class="fn-map r zoom" style="--i:1">
               <img class="fortnite-map-image" src="https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20Map%20Fortnite/Fortnite-Map-Thumbnail-Cropped.png" alt="Fortnite Map">
-              <div class="map-code-container">
-                <div class="map-info-container">
-                  <div class="map-title">MAP FORTNITE GENTLE MATES</div>
-                </div>
-                <div class="map-code">4163-3140-1867</div>
-              </div>
+            </div>
+            <div class="map-code-wrap r" style="--i:3">
+              <span class="map-code pop" style="--i:3">4163-3140-1867</span>
+            </div>
           </div>
-        </div>
-      `;
+          <div class="bar" style="--i:5"></div>
+        </div>`;
     }
 
-
-    // Create HTML for RlSkinCard
+    // Carte "code créateur" Rocket League. La voiture est retirée tant qu'on
+    // n'a pas le PNG de la nouvelle (RL_CAR_IMAGE_URL), le code reste mis en avant.
     function createRlSkinCardHTML() {
+      const base = 'https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20Rocket%20League%20Skin';
       return `
-        <div id="rlSkinCard" class="card">
-          <div class="background-image"></div>
-          <div class="rl-advertisement">PUBLICITÉ</div>
-          <img class="rl-decal-image" src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20Rocket%20League%20Skin/car-rl.png" alt="RL Decal">
-          <img class="rl-creator-code-image" src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20Rocket%20League%20Skin/CodeCreatorGentleMatesRL.png" alt="RL Creator Code">
-        </div>
-      `;
+        <div id="rlSkinCard" class="card dark${RL_CAR_IMAGE_URL ? ' has-car' : ''}">
+          <div class="wash"><i></i><i></i></div>
+          <div class="content">
+            <div class="rl-head r" style="--i:0">
+              <div class="label">Rocket League</div>
+              <div class="label muted">Publicité</div>
+            </div>
+            <div class="rl-stage">
+              ${RL_CAR_IMAGE_URL ? `<img class="rl-car r from-left" style="--i:1" src="${esc(RL_CAR_IMAGE_URL)}" alt="">` : ''}
+              <img class="rl-code-image r zoom pop" style="--i:2" src="${base}/CodeCreatorGentleMatesRL.png" alt="Code créateur GentleMates">
+            </div>
+          </div>
+          <div class="bar" style="--i:5"></div>
+        </div>`;
     }
 
-// Create HTML for Jersey 2026 Card
-    function createJersey2026CardHTML() {
-      return `
-        <div id="jersey2026Card" class="card">
-          <video class="jersey2026-video" autoplay muted loop>
-            <source src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/M8_Jersey2025_Rose_1080p_VP8.webm" type="video/webm">
-          </video>
-        </div>
-      `;
-    }
-
-    // Create HTML for CoD Jersey 2026 Card
-    function createCoDJersey2026CardHTML() {
-      return `
-        <div id="coDJersey2026Card" class="card">
-          <div class="background-image"></div>
-          <img class="cod-jersey-text" src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Maillot%20CoD%2026/MAILLOT-PARIS-M8-TEXT.png" alt="Maillot Paris Gentle Mates">
-          <img class="cod-jersey-badge" src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Maillot%20CoD%2026/MAINTENAN%20DISPONIBLE.png" alt="Maintenant Disponible">
-          <video class="cod-jersey-video" muted loop preload="auto">
-            <source src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Maillot%20CoD%2026/M8_MAILLOTCOD2026_LOOP_VP8.webm" type="video/webm">
-          </video>
-        </div>
-      `;
-    }
-
-    // Create HTML for TCL Monitor Card
     function createTclMonitorCardHTML() {
       return `
         <div id="tclMonitorCard" class="card">
-          <div class="background-image"></div>
-          <img class="tcl-monitor-image" src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20TCL%20Screen/TCL-12-2025_1.png" alt="TCL Monitor">
-          <div class="tcl-monitor-text">TCL <span class="highlight">x</span> M8 MONITOR</div>
-        </div>
-      `;
+          <div class="wash"><i></i><i></i></div>
+          <img class="tcl-monitor-image r from-left" style="--i:0" src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20TCL%20Screen/TCL-12-2025_1.png" alt="TCL Monitor">
+          <div class="tcl-info">
+            <div class="tusker tcl-monitor-text r from-right" style="--i:2">TCL <span class="highlight">×</span> M8<br>MONITOR</div>
+          </div>
+          <div class="bar" style="--i:5"></div>
+        </div>`;
     }
 
-    // Create HTML for VCT Bundle Card
-    function createVctBundleCardHTML() {
-      return `
-        <div id="vctBundleCard" class="card">
-          <video class="vct-bundle-video" autoplay muted loop>
-            <source src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/M8_BundleValorant2026_SPOT_VDEF_1440_VP8_1.webm" type="video/webm">
-          </video>
-        </div>
-      `;
-    }
-
-    // Create HTML for ShopCard
     function createShopCardHTML() {
+      const base = 'https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20Merch%20M8';
       return `
         <div id="shopCard" class="card">
-          <div class="card-header">
-            <div class="header-text">MERCH GENTLE MATES</div>
+          <div class="wash"><i></i><i></i></div>
+          <div class="shop-stage">
+            <img class="shop-item shop-item-1 r from-left" style="--i:0" src="${base}/MannequinHoodieLiveLovePlayBordeaux.png" alt="">
+            <img class="shop-item shop-item-2 r from-left" style="--i:1" src="${base}/MannequinHoodieRacingNoir.png" alt="">
           </div>
-          <div class="card-body row">
-            <div class="background-image"></div>
-            <div class="shop-images-container">
-              <img class="shop-item shop-item-1" src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20Merch%20M8/MannequinHoodieLiveLovePlayBordeaux.png" alt="Shop Item 1">
-              <img class="shop-item shop-item-2" src="https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay/Overlay%20Merch%20M8/MannequinHoodieRacingNoir.png" alt="Shop Item 2">
-            </div>
-            <div class="side-info">
-              <div class="merch-text">MERCH DISPONIBLE</div>
-              <div class="shop-url-container">
-                <div class="shop-url">GENTLEMATES.COM/SHOP</div>
-              </div>
-            </div>
+          <div class="shop-info">
+            <div class="label r from-right" style="--i:2">Boutique officielle</div>
+            <div class="tusker merch-text r from-right" style="--i:3">MERCH<br>DISPONIBLE</div>
+            <div class="pill r from-right" style="--i:4">GENTLEMATES.COM/SHOP</div>
           </div>
-        </div>
-      `;
+          <div class="bar" style="--i:5"></div>
+        </div>`;
     }
 
-    // Create HTML for DownloadTheApp Card
     function createDownloadTheAppCardHTML() {
+      const base = 'https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay';
       return `
         <div id="downloadTheApp" class="card">
-          <div class="card-body row">
-            <div class="background-image"></div>
-            <div class="phone-animation-container">
-              <div class="phone">
-                <div class="inner-bevel"></div>
-                <div class="screen">
-                  <img class="screen-image" src="https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay/gentle-mates-app-screen.png" alt="App Screen">
-                </div>
-              </div>
-            </div>
-            <div class="side-info-container">
-              <div class="app-promo-text-1">L'EXPÉRIENCE GENTLE MATES À PORTÉE DE MAIN</div>
-              <div class="qr-codes-container">
-                <img class="qr-code" src="https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay/app_store_qr.png" alt="App Store QR">
-                <img class="qr-code" src="https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay/play_store_qr.png" alt="Play Store QR">
-              </div>
-              <div class="app-promo-text-2">Téléchargez l'App !</div>
+          <div class="wash"><i></i><i></i></div>
+          <div class="phone-stage r from-left" style="--i:0">
+            <div class="phone">
+              <div class="inner-bevel"></div>
+              <div class="screen"><img class="screen-image" src="${base}/gentle-mates-app-screen.png" alt="App Screen"></div>
             </div>
           </div>
-        </div>
-      `;
+          <div class="app-info">
+            <div class="label r from-right" style="--i:1">Application mobile</div>
+            <div class="tusker app-promo r from-right" style="--i:2" data-fit="72,44,3">L'EXPÉRIENCE GENTLE MATES À PORTÉE DE MAIN</div>
+            <div class="app-row r" style="--i:3">
+              <div class="qr-tile">
+                <div class="qr-box"><img class="qr-code" src="${base}/app_store_qr.png" alt="App Store QR"></div>
+                <div class="label qr-label">App Store</div>
+              </div>
+              <div class="qr-tile">
+                <div class="qr-box"><img class="qr-code" src="${base}/play_store_qr.png" alt="Play Store QR"></div>
+                <div class="label qr-label">Google Play</div>
+              </div>
+              <div class="tusker cta pop" style="--i:4">TÉLÉCHARGEZ<br>L'APP !</div>
+            </div>
+          </div>
+          <div class="bar" style="--i:5"></div>
+        </div>`;
     }
 
-    // Format date and time function (always in Europe/Paris timezone)
-    function formatDateTime(dateTimeStr) {
-      const dateObj = new Date(dateTimeStr);
-      const now = new Date();
-      const tz = 'Europe/Paris';
-
-      // Get date parts in Paris timezone for comparison
-      const dateInParis = dateObj.toLocaleDateString('fr-FR', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
-      const nowInParis = now.toLocaleDateString('fr-FR', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
-
-      const tomorrow = new Date(now);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const tomorrowInParis = tomorrow.toLocaleDateString('fr-FR', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
-
-      let formattedDate;
-      if (dateInParis === nowInParis) {
-        formattedDate = "Aujourd'hui";
-      } else if (dateInParis === tomorrowInParis) {
-        formattedDate = "Demain";
-      } else {
-        const dateOptions = { weekday: "long", day: "numeric", month: "long", timeZone: tz };
-        formattedDate = dateObj.toLocaleDateString("fr-FR", dateOptions);
-        formattedDate = formattedDate.split(" ").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+    // =====================================================================
+    // TEXTE ADAPTATIF
+    // [data-fit="tailleMax,tailleMin,lignesMax"] : réduit la taille jusqu'à ce
+    // que le texte tienne sur le nombre de lignes voulu, sans mot coupé.
+    // =====================================================================
+    function fitText(el) {
+      const [max, min, lines] = el.dataset.fit.split(',').map(Number);
+      let size = max;
+      el.style.fontSize = `${size}px`;
+      const tooBig = () => {
+        const lh = parseFloat(getComputedStyle(el).lineHeight) || size;
+        return el.scrollWidth > el.clientWidth + 1 || Math.round(el.offsetHeight / lh) > lines;
+      };
+      while (size > min && tooBig()) {
+        size -= 2;
+        el.style.fontSize = `${size}px`;
       }
-
-      const timeStr = dateObj.toLocaleTimeString('fr-FR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
-      const [hours, minutes] = timeStr.split(':');
-      const formattedTime = `${hours}H${minutes}`;
-      return { date: formattedDate, time: formattedTime };
+    }
+    function fitAll(root = document) {
+      root.querySelectorAll('[data-fit]').forEach(fitText);
     }
 
-    // ---------------------------
-    // PROFILE PICTURE FUNCTIONS
-    // The following functions fetch and update the profile pictures.
-    // If the API calls fail (e.g. due to CORS issues or incorrect channel URLs), the images won't be updated.
-    // ---------------------------
-
+    // =====================================================================
+    // PHOTOS DE PROFIL (Twitch / YouTube) — inchangé
+    // =====================================================================
     async function getTwitchProfilePicture(channelUrl) {
       if (profilePictureCache[channelUrl]) return profilePictureCache[channelUrl];
       const channelName = extractChannelName(channelUrl).toLowerCase();
       try {
-        // Added Content-Type header for POST request
         const tokenResponse = await fetch(`https://id.twitch.tv/oauth2/token?client_id=${TWITCH_CLIENT_ID}&client_secret=${TWITCH_CLIENT_SECRET}&grant_type=client_credentials`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         });
         const tokenData = await tokenResponse.json();
         const token = tokenData.access_token;
         if (!token) return null;
         const userResponse = await fetch(`https://api.twitch.tv/helix/users?login=${channelName}`, {
-          headers: {
-            'Client-ID': TWITCH_CLIENT_ID,
-            'Authorization': 'Bearer ' + token
-          }
+          headers: { 'Client-ID': TWITCH_CLIENT_ID, 'Authorization': 'Bearer ' + token },
         });
         const userData = await userResponse.json();
         if (userData.data && userData.data.length > 0) {
@@ -1714,577 +836,34 @@
     }
 
     async function updateProfilePictures() {
-      const liveLogoLinks = document.querySelectorAll('.live-logo-link');
-      liveLogoLinks.forEach(link => {
+      document.querySelectorAll('.live-logo-link').forEach((link) => {
         const channelUrl = link.getAttribute('data-channel-url');
         if (!channelUrl) return;
-        if (channelUrl.toLowerCase().includes('twitch')) {
-          getTwitchProfilePicture(channelUrl).then(profilePicUrl => {
-            if (profilePicUrl) {
-              const profileImg = link.querySelector('.profile-picture');
-              profileImg.src = profilePicUrl;
-              profileImg.style.display = 'block';
-            }
-          });
-        } else if (channelUrl.toLowerCase().includes('youtube')) {
-          getYoutubeProfilePicture(channelUrl).then(profilePicUrl => {
-            if (profilePicUrl) {
-              const profileImg = link.querySelector('.profile-picture');
-              profileImg.src = profilePicUrl;
-              profileImg.style.display = 'block';
-            }
-          });
-        }
+        const lower = channelUrl.toLowerCase();
+        const getter = lower.includes('twitch') ? getTwitchProfilePicture : lower.includes('youtube') ? getYoutubeProfilePicture : null;
+        if (!getter) return;
+        getter(channelUrl).then((url) => {
+          const img = link.querySelector('.profile-picture');
+          if (url && img) {
+            img.src = url;
+            img.style.display = 'block';
+          }
+        });
       });
     }
 
-    // ---------------------------
-    // ANIMATE ELEMENT FUNCTIONS:
-    // To adjust the delays between each element's animation inside a card,
-    // change the delay values in the setTimeout calls in the functions below.
-    // Also, to change the zoom effect duration, modify the ZOOM_DURATION parameter above.
-    // ---------------------------
-    const DATE_TIME_FULLSCREEN_DURATION = 5000;
-    const DATE_TIME_ANIMATION_DURATION = 400;    // Animation duration for date/time transition
-
-    // Updated animateMatchCard function to include the date/time fullscreen animation
-    function animateMatchCard(card) {
-        const bodyElements = [];
-        const dateTimeFullscreen = card.querySelector('.date-time-fullscreen');
-        const header = card.querySelector('.card-header');
-        const footer = card.querySelector('.card-footer');
-        
-        // Collect body elements (excluding header/footer elements)
-        bodyElements.push(card.querySelector('.card-body .info-container'));
-        
-        if (card.classList.contains('matchCard')) {
-            bodyElements.push(card.querySelector('.match-name-container'));
-        } else if (card.classList.contains('matchCard2')) {
-            // For MatchCard2, we'll handle team containers separately
-            bodyElements.push(card.querySelector('.match-name-container-small'));
-        }
-        
-        // Show date-time fullscreen first
-        if (dateTimeFullscreen) {
-            dateTimeFullscreen.classList.add('active');
-            
-            // Apply zoom effect to the game logo in the fullscreen
-            const fullscreenGameLogo = dateTimeFullscreen.querySelector('.fullscreen-game-logo');
-            if (fullscreenGameLogo) {
-            setTimeout(() => {
-                applyZoomEffect(fullscreenGameLogo);
-            }, MatchCardTimings.fullscreenLogoZoomDelay);
-            }
-        }
-
-        // After fullscreenDuration, hide the fullscreen and start animations
-        setTimeout(() => {
-            if (dateTimeFullscreen) {
-            dateTimeFullscreen.classList.remove('active');
-            }
-            
-            // Wait for the fullscreen to fade out before showing the other elements
-            setTimeout(() => {
-            // 1. First animate the header sliding in from above
-            if (header) {
-                header.style.opacity = '1';
-                header.style.transform = 'translateY(0)';
-                
-                // Apply zoom effect to game logo after header appears
-                setTimeout(() => {
-                const gameLogo = header.querySelector('.game-logo');
-                if (gameLogo) {
-                    applyZoomEffect(gameLogo);
-                }
-                }, MatchCardTimings.headerLogoZoomDelay);
-            }
-            
-            // 2. Then animate the footer with a configured delay after header
-            setTimeout(() => {
-                if (footer) {
-                footer.style.opacity = '1';
-                footer.style.transform = 'translateY(0)';
-                
-                // Apply zoom effect to live-logo-link after footer appears
-                setTimeout(() => {
-                    const liveLogo = footer.querySelector('.live-logo-link');
-                    if (liveLogo) {
-                    applyZoomEffect(liveLogo);
-                    }
-                }, MatchCardTimings.footerLogoZoomDelay);
-                }
-                
-                // 3. Then animate the body elements with a configured delay after footer
-                setTimeout(() => {
-                // Special handling for MatchCard2 - make both team containers appear at the same time
-                if (card.classList.contains('matchCard2')) {
-                    
-                    // Info container animation
-                    const infoContainer = card.querySelector('.card-body .info-container');
-                    if (infoContainer) {
-                    setTimeout(() => {
-                        infoContainer.style.opacity = '1';
-                        infoContainer.style.transform = 'translateY(0)';
-                    }, MatchCardTimings.matchCard2.infoContainerDelay);
-                    }
-
-                    // Team containers animation
-                    const teamContainers = card.querySelectorAll('.team-container');
-                    teamContainers.forEach(container => {
-                    if (container) {
-                        setTimeout(() => {
-                        container.style.opacity = '1';
-                        container.style.transform = 'translateY(0)';
-                        }, MatchCardTimings.matchCard2.teamContainersDelay);
-                    }
-                    });
-                    
-                    // Match name container animation
-                    const matchNameContainer = card.querySelector('.match-name-container-small');
-                    if (matchNameContainer) {
-                    setTimeout(() => {
-                        matchNameContainer.style.opacity = '1';
-                        matchNameContainer.style.transform = 'translateY(0)';
-                    }, MatchCardTimings.matchCard2.matchNameDelay);
-                    }
-                } 
-                // Regular handling for MatchCard
-                else {
-                    bodyElements.forEach((el, index) => {
-                    if (el) {
-                        setTimeout(() => {
-                        el.style.opacity = '1';
-                        el.style.transform = 'translateY(0)';
-                        }, index * MatchCardTimings.matchCard.elementDelay);
-                    }
-                    });
-                }
-                }, MatchCardTimings.bodyElementsStartDelay);
-                
-            }, MatchCardTimings.footerSlideInDelay);
-            
-            }, MatchCardTimings.fullscreenFadeOutDuration);
-        }, MatchCardTimings.fullscreenDuration);
-        }
-
-    function animateYoutubeCard(card) {
-      const thumbnail = card.querySelector('.youtube-thumbnail');
-      const title = card.querySelector('.youtube-title');
-      const sideInfo = card.querySelector('.side-info');
-      setTimeout(() => {
-        if (thumbnail) {
-          setTimeout(() => {
-            thumbnail.style.opacity = '1';
-            thumbnail.style.transform = 'scale(1)';
-            setTimeout(() => { thumbnail; }, 100);
-          }, 0);
-        }
-        if (title) {
-          setTimeout(() => {
-            title.style.opacity = '1';
-            title.style.transform = 'translateY(0)';
-            setTimeout(() => { title; }, 100);
-          }, 1000);
-        }
-        if (sideInfo) {
-          setTimeout(() => {
-            sideInfo.style.opacity = '1';
-            sideInfo.style.transform = 'translateX(0)';
-            setTimeout(() => { sideInfo; }, 100);
-          }, 2000);
-        }
-      }, 50);
-    }
-
-    function animateShopCard(card) {
-      const shopItem1 = card.querySelector('.shop-item-1');
-      const shopItem2 = card.querySelector('.shop-item-2');
-      const sideInfo = card.querySelector('.side-info');
-      setTimeout(() => {
-        if (shopItem1) {
-          setTimeout(() => {
-            shopItem1.style.opacity = '1';
-            shopItem1.style.transform = 'translate(-500px, -270px) scale(1)';
-          }, 0);
-        }
-        if (shopItem2) {
-          setTimeout(() => {
-            shopItem2.style.opacity = '1';
-            shopItem2.style.transform = 'translate(-350px, -270px) scale(1.3)';
-          }, 750);
-        }
-        if (sideInfo) {
-          setTimeout(() => {
-            sideInfo.style.opacity = '1';
-            sideInfo.style.transform = 'translateX(0)';
-          }, 1500);
-        }
-      }, 50);
-    }
-
-    function animateDownloadAppCard(card) {
-      const phone = card.querySelector('.phone');
-      const promoText1 = card.querySelector('.app-promo-text-1');
-      const qrCodesContainer = card.querySelector('.qr-codes-container');
-      const promoText2 = card.querySelector('.app-promo-text-2');
-      setTimeout(() => {
-        if (phone) {
-          setTimeout(() => {
-            phone.style.opacity = '1';
-            phone.style.transform = 'perspective(1200px) rotateY(-35deg) rotateX(8deg) scale(1)';
-            setTimeout(() => { phone; }, 100);
-          }, 0);
-        }
-        if (promoText1) {
-          setTimeout(() => {
-            promoText1.style.opacity = '1';
-            promoText1.style.transform = 'translateY(0)';
-            setTimeout(() => { promoText1; }, 100);
-          }, 1000);
-        }
-        if (qrCodesContainer) {
-          setTimeout(() => {
-            qrCodesContainer.style.opacity = '1';
-            qrCodesContainer.style.transform = 'translateY(0)';
-            setTimeout(() => { qrCodesContainer; }, 100);
-          }, 2000);
-        }
-        if (promoText2) {
-          setTimeout(() => {
-            promoText2.style.opacity = '1';
-            promoText2.style.transform = 'translateY(0)';
-            setTimeout(() => { applyZoomEffect(promoText2); }, 100);
-          }, 3000);
-        }
-      }, 50);
-    }
-
-    function animateFortniteMapCard(card) {
-      const mapImage = card.querySelector('.fortnite-map-image');
-      const mapInfoContainer = card.querySelector('.map-info-container');
-      const mapCode = card.querySelector('.map-code');
-      const advertisement = card.querySelector('.advertisement');
-      
-      setTimeout(() => {
-        if (mapImage) {
-          setTimeout(() => {
-            mapImage.style.opacity = '1';
-            mapImage.style.transform = 'scale(1)';
-            setTimeout(() => { mapImage; }, 100);
-          }, 0);
-        }
-        if (advertisement) {
-          setTimeout(() => {
-            advertisement.style.opacity = '0.5';
-            advertisement.style.transform = 'translateX(-50%) scale(1)';
-            setTimeout(() => { advertisement; }, 100);
-          }, 0);
-        }
-        if (mapInfoContainer) {
-          setTimeout(() => {
-            mapInfoContainer.style.opacity = '1';
-            mapInfoContainer.style.transform = 'translateY(0)';
-            setTimeout(() => { mapInfoContainer; }, 100);
-          }, 1000);
-        }
-        if (mapCode) {
-          setTimeout(() => {
-            mapCode.style.opacity = '1';
-            mapCode.style.transform = 'translateY(0)';
-            setTimeout(() => { applyZoomEffect(mapCode); }, 100);
-          }, 2000);
-        }
-      }, 50);
-    }
-
-
-    function animateRlSkinCard(card) {
-      const advertisement = card.querySelector('.rl-advertisement');
-      const decal = card.querySelector('.rl-decal-image');
-      const creatorCode = card.querySelector('.rl-creator-code-image');
-      
-      // Show advertisement immediately
-      if (advertisement) {
-        setTimeout(() => {
-          advertisement.style.opacity = '1';
-          advertisement.style.transform = 'translateY(-50%) rotate(-90deg) scale(1)';
-          setTimeout(() => { advertisement; }, 100);
-        }, 0);
-      }
-      
-      // Start with decal image full size for 3 seconds
-      setTimeout(() => {
-        // After 3 seconds, simultaneously shrink decal and slide in creator code
-        if (decal) {
-          decal.classList.add('shrunk');
-        }
-        if (creatorCode) {
-          creatorCode.classList.add('visible');
-        }
-      }, 3000);
-    }
-
-function animateJersey2026Card(card) {
-      const jerseyVideo = card.querySelector('.jersey2026-video');
-
-      // Set video playback rate and ensure it's playing
-      if (jerseyVideo) {
-        setTimeout(() => {
-          jerseyVideo.playbackRate = 1; // Normal speed
-          jerseyVideo.volume = 0; // Ensure no sound
-          jerseyVideo.play().catch(e => console.log('Video autoplay prevented:', e));
-        }, 100);
-      }
-    }
-
-    function animateCoDJersey2026Card(card) {
-      const textImg  = card.querySelector('.cod-jersey-text');
-      const badgeImg = card.querySelector('.cod-jersey-badge');
-      const video    = card.querySelector('.cod-jersey-video');
-
-      setTimeout(() => {
-        if (textImg) textImg.classList.add('visible');
-      }, 50);
-
-      setTimeout(() => {
-        if (badgeImg) badgeImg.classList.add('visible');
-      }, 500);
-
-      setTimeout(() => {
-        if (textImg) {
-          textImg.classList.remove('visible');
-          textImg.classList.add('shifted');
-        }
-        if (badgeImg) {
-          badgeImg.classList.remove('visible');
-          badgeImg.classList.add('shifted');
-        }
-        if (video) {
-          video.classList.add('active');
-          video.volume = 0;
-          video.play().catch(e => console.log('Video autoplay prevented:', e));
-        }
-      }, 4000);
-    }
-
-    function animateTclMonitorCard(card) {
-      const monitorImage = card.querySelector('.tcl-monitor-image');
-      const monitorText = card.querySelector('.tcl-monitor-text');
-      
-      setTimeout(() => {
-        if (monitorImage) {
-          setTimeout(() => {
-            monitorImage.style.opacity = '1';
-            monitorImage.style.transform = 'translateX(-50%) scale(1)';
-            setTimeout(() => { monitorImage; }, 100);
-          }, 0);
-        }
-        if (monitorText) {
-          setTimeout(() => {
-            // Add shrunk class to monitor image to make it smaller
-            if (monitorImage) {
-              monitorImage.classList.add('shrunk');
-            }
-            // Show text
-            monitorText.style.opacity = '1';
-            monitorText.style.transform = 'translateY(0)';
-            setTimeout(() => { monitorText; }, 100);
-          }, 5000); // Show text after 5 seconds
-        }
-      }, 50);
-    }
-
-    function animateVctBundleCard(card) {
-      const vctVideo = card.querySelector('.vct-bundle-video');
-
-      if (vctVideo) {
-        setTimeout(() => {
-          vctVideo.playbackRate = 1;
-          vctVideo.volume = 0;
-          vctVideo.play().catch(e => console.log('Video autoplay prevented:', e));
-        }, 100);
-      }
-    }
-
+    // =====================================================================
+    // CARROUSEL
+    // =====================================================================
     function resetCardElements(card) {
-        if (!card) return;
-        
-        // Reset date-time-fullscreen
-        const dateTimeFullscreen = card.querySelector('.date-time-fullscreen');
-        if (dateTimeFullscreen) {
-            dateTimeFullscreen.classList.remove('active');
-        }
-        
-        if (card.classList.contains('matchCard') || card.classList.contains('matchCard2')) {
-            // Reset header position
-            const header = card.querySelector('.card-header');
-            if (header) {
-            header.style.transform = 'translateY(-120px)';
-            header.style.opacity = '0';
-            }
-            
-            // Reset footer position
-            const footer = card.querySelector('.card-footer');
-            if (footer) {
-            footer.style.transform = 'translateY(120px)';
-            footer.style.opacity = '0';
-            }
-            
-            // Reset card body elements
-            const matchElements = [
-            card.querySelector('.game-logo'),
-            card.querySelector('.date-text'),
-            card.querySelector('.info-container'),
-            card.querySelector('.match-name-container'),
-            card.querySelector('.live-logo-link')
-            ];
-            if (card.classList.contains('matchCard2')) {
-            const teamContainers = card.querySelectorAll('.team-container');
-            teamContainers.forEach(container => {
-                if (container) matchElements.push(container);
-            });
-            matchElements.push(card.querySelector('.match-name-container-small'));
-            }
-            matchElements.forEach(el => {
-            if (el) {
-                el.style.opacity = '0';
-                el.style.transform = 'translateY(20px)';
-            }
-            });
-        } else if (card.id === 'youtubeCard') {
-          // Rest of the existing code for youtubeCard...
-          const thumbnail = card.querySelector('.youtube-thumbnail');
-          const title = card.querySelector('.youtube-title');
-          const sideInfo = card.querySelector('.side-info');
-          if (thumbnail) {
-            thumbnail.style.opacity = '0';
-            thumbnail.style.transform = 'scale(1.3)';
-          }
-          if (title) {
-            title.style.opacity = '0';
-            title.style.transform = 'translateY(20px)';
-          }
-          if (sideInfo) {
-            sideInfo.style.opacity = '0';
-            sideInfo.style.transform = 'translateX(30px)';
-          }
-        } else if (card.id === 'shopCard') {
-          const shopItem1 = card.querySelector('.shop-item-1');
-          const shopItem2 = card.querySelector('.shop-item-2');
-          const sideInfo = card.querySelector('.side-info');
-          if (shopItem1) {
-            shopItem1.style.opacity = '0';
-            shopItem1.style.transform = 'translate(-500px, -270px) scale(1.3)';
-          }
-          if (shopItem2) {
-            shopItem2.style.opacity = '0';
-            shopItem2.style.transform = 'translate(-700px, -200px) scale(1.3)';
-          }
-          if (sideInfo) {
-            sideInfo.style.opacity = '0';
-            sideInfo.style.transform = 'translateX(30px)';
-          }
-        } else if (card.id === 'downloadTheApp') {
-          // Rest of the existing code for downloadTheApp...
-          const phone = card.querySelector('.phone');
-          const promoText1 = card.querySelector('.app-promo-text-1');
-          const qrCodesContainer = card.querySelector('.qr-codes-container');
-          const promoText2 = card.querySelector('.app-promo-text-2');
-          if (phone) {
-            phone.style.opacity = '0';
-            phone.style.transform = 'perspective(1200px) rotateY(-35deg) rotateX(8deg) scale(0.9)';
-          }
-          [promoText1, qrCodesContainer, promoText2].forEach(el => {
-            if (el) {
-              el.style.opacity = '0';
-              el.style.transform = 'translateY(30px)';
-            }
-          });
-        } else if (card.id === 'fortniteMapCard') {
-          const mapImage = card.querySelector('.fortnite-map-image');
-          const mapInfoContainer = card.querySelector('.map-info-container');
-          const mapCode = card.querySelector('.map-code');
-          const advertisement = card.querySelector('.advertisement');
-          
-          if (mapImage) {
-            mapImage.style.opacity = '0';
-            mapImage.style.transform = 'scale(1.3)';
-          }
-          if (advertisement) {
-            advertisement.style.opacity = '0';
-            advertisement.style.transform = 'translateX(-50%) scale(1.3)';
-          }
-          if (mapInfoContainer) {
-            mapInfoContainer.style.opacity = '0';
-            mapInfoContainer.style.transform = 'translateY(20px)';
-          }
-          if (mapCode) {
-            mapCode.style.opacity = '0';
-            mapCode.style.transform = 'translateY(20px)';
-          }
-        } else if (card.id === 'rlSkinCard') {
-          const advertisement = card.querySelector('.rl-advertisement');
-          const decal = card.querySelector('.rl-decal-image');
-          const creatorCode = card.querySelector('.rl-creator-code-image');
-          
-          if (advertisement) {
-            advertisement.style.opacity = '0';
-            advertisement.style.transform = 'translateY(-50%) rotate(-90deg) scale(1.3)';
-          }
-          if (decal) {
-            decal.classList.remove('shrunk');
-          }
-          if (creatorCode) {
-            creatorCode.classList.remove('visible');
-          }
-        } else if (card.id === 'jersey2026Card') {
-          const jerseyVideo = card.querySelector('.jersey2026-video');
+      if (!card) return;
+      card.classList.remove('play');
+    }
 
-          if (jerseyVideo) {
-            jerseyVideo.pause();
-            jerseyVideo.currentTime = 0;
-          }
-        } else if (card.id === 'vctBundleCard') {
-          const vctVideo = card.querySelector('.vct-bundle-video');
-
-          if (vctVideo) {
-            vctVideo.pause();
-            vctVideo.currentTime = 0;
-          }
-        } else if (card.id === 'coDJersey2026Card') {
-          const textImg  = card.querySelector('.cod-jersey-text');
-          const badgeImg = card.querySelector('.cod-jersey-badge');
-          const codVideo = card.querySelector('.cod-jersey-video');
-
-          if (textImg) {
-            textImg.style.removeProperty('opacity');
-            textImg.style.removeProperty('transform');
-            textImg.classList.remove('visible', 'shifted');
-          }
-          if (badgeImg) {
-            badgeImg.style.removeProperty('opacity');
-            badgeImg.style.removeProperty('transform');
-            badgeImg.classList.remove('visible', 'shifted');
-          }
-          if (codVideo) {
-            codVideo.pause();
-            codVideo.currentTime = 0;
-            codVideo.classList.remove('active');
-          }
-        } else if (card.id === 'tclMonitorCard') {
-          const monitorImage = card.querySelector('.tcl-monitor-image');
-          const monitorText = card.querySelector('.tcl-monitor-text');
-          
-          if (monitorImage) {
-            monitorImage.style.opacity = '0';
-            monitorImage.style.transform = 'translateX(-50%) scale(1.3)';
-            monitorImage.classList.remove('shrunk');
-          }
-          if (monitorText) {
-            monitorText.style.opacity = '0';
-            monitorText.style.transform = 'translateY(20px)';
-          }
-        }
+    function animateCardElements(card) {
+      if (!card) return;
+      // Deux frames : l'état "caché" doit être peint avant de lancer les transitions.
+      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('play')));
     }
 
     let carouselTimeoutId = null;
@@ -2303,54 +882,12 @@ function animateJersey2026Card(card) {
       let currentCardIndex = 0;
       let previousCardIndex = null;
 
-      // ── Card Duration Config (ms) ──
-      // Adjust any card's display duration here.
-      // "default" applies to all cards not listed (including match cards & youtube).
-      const CARD_DURATIONS = {
-        default:          23000,
-        matchCard:        23000,  // applies to all match cards (matchCard & matchCard2)
-        youtubeCard:      23000,
-        shopCard:         23000,
-        downloadTheApp:   17000,
-        fortniteMapCard:  17000,
-        rlSkinCard:       17000,
-        jersey2026Card:   18300,
-        tclMonitorCard:   17000,
-        vctBundleCard:    13100,
-        coDJersey2026Card: 14000,
-      };
-
-      const durations = Array.from(cards).map(card => {
-        if (card.classList.contains('matchCard') || card.classList.contains('matchCard2')) {
-          return CARD_DURATIONS.matchCard ?? CARD_DURATIONS.default;
-        }
-        return CARD_DURATIONS[card.id] ?? CARD_DURATIONS.default;
+      const durations = Array.from(cards).map((card) => {
+        const isMatch = card.classList.contains('matchCard') || card.classList.contains('matchCard2');
+        const d = isMatch ? (CARD_DURATIONS.matchCard ?? CARD_DURATIONS.default) : (CARD_DURATIONS[card.id] ?? CARD_DURATIONS.default);
+        return FAST ? Math.min(d, FAST_DURATION) : d;
       });
 
-      function animateCardElements(card) {
-        if (!card) return;
-        if (card.classList.contains('matchCard') || card.classList.contains('matchCard2')) {
-          animateMatchCard(card);
-        } else if (card.id === 'youtubeCard') {
-          animateYoutubeCard(card);
-        } else if (card.id === 'shopCard') {
-          animateShopCard(card);
-        } else if (card.id === 'downloadTheApp') {
-          animateDownloadAppCard(card);
-        } else if (card.id === 'fortniteMapCard') {
-          animateFortniteMapCard(card);
-        } else if (card.id === 'rlSkinCard') {
-          animateRlSkinCard(card);
-        } else if (card.id === 'jersey2026Card') {
-          animateJersey2026Card(card);
-        } else if (card.id === 'tclMonitorCard') {
-          animateTclMonitorCard(card);
-        } else if (card.id === 'vctBundleCard') {
-          animateVctBundleCard(card);
-        } else if (card.id === 'coDJersey2026Card') {
-          animateCoDJersey2026Card(card);
-        }
-      }
       function showCard(nextIndex) {
         if (previousCardIndex !== null) {
           cards[previousCardIndex].classList.remove('previous');
@@ -2359,9 +896,7 @@ function animateJersey2026Card(card) {
         cards[currentCardIndex].classList.add('previous');
         cards[currentCardIndex].classList.remove('active');
         cards[nextIndex].classList.add('active');
-        setTimeout(() => {
-          animateCardElements(cards[nextIndex]);
-        }, 500);
+        setTimeout(() => animateCardElements(cards[nextIndex]), 500);
         setTimeout(() => {
           previousCardIndex = currentCardIndex;
           currentCardIndex = nextIndex;
@@ -2371,149 +906,67 @@ function animateJersey2026Card(card) {
               resetCardElements(card);
             }
           });
-          if (cards[nextIndex].id === 'shopCard') {
-            adjustShopUrlFontSize();
-          }
-          if (cards[nextIndex].id === 'youtubeCard') {
-            // Adjust YouTube title size
-            adjustYoutubeTitleSize();
-          }
         }, 1000);
       }
+
       function nextCard() {
         const nextIndex = (currentCardIndex + 1) % cards.length;
         showCard(nextIndex);
         carouselTimeoutId = setTimeout(nextCard, durations[nextIndex]);
       }
-      cards.forEach(card => {
-        resetCardElements(card);
-      });
+
+      cards.forEach(resetCardElements);
       cards[currentCardIndex].classList.add('active');
-      setTimeout(() => {
-        animateCardElements(cards[currentCardIndex]);
-      }, 500);
+      setTimeout(() => animateCardElements(cards[currentCardIndex]), 500);
       carouselTimeoutId = setTimeout(nextCard, durations[0]);
-      adjustShopUrlFontSize();
+    }
+
+    // =====================================================================
+    // CHARGEMENT
+    // =====================================================================
+    async function buildMatchCards() {
+      const matches = await fetchUpcomingMatches();
+      const cards = [];
+      for (const match of matches) {
+        const game = await fetchGameById(match.game_id);
+        const teamB = match.team_b_id === null ? null : await fetchTeamById(match.team_b_id);
+        const kind = match.team_b_id === null ? 'matchCard' : 'matchCard2';
+        cards.push({ id: `${kind}-${match.id}`, html: createMatchCardHTML(match, game, teamB) });
+      }
+      return cards;
+    }
+
+    async function waitForFonts() {
+      const loads = ["900 100px M8Blk", "500 40px M8Md", "100px M8Tusker"].map((f) => document.fonts.load(f).catch(() => null));
+      await Promise.race([Promise.all(loads), new Promise((r) => setTimeout(r, 4000))]);
     }
 
     async function loadCards() {
       const container = document.querySelector('.carousel-container');
       const loadingIndicator = document.querySelector('.loading');
-      
-      try {
-        const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/+esm');
-        const { DateTime } = await import('https://cdn.jsdelivr.net/npm/luxon@3.4.4/+esm');
-        const SUPABASE_URL = 'https://gmrxbbhhyyrtmsftofdp.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdtcnhiYmhoeXlydG1zZnRvZmRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDc0MDAxNTEsImV4cCI6MjAyMjk3NjE1MX0.JYVVlCII2iL97cevWvQi0Hlz0Gt_nZjonb9ApnNDscc';
-        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        
-        async function fetchUpcomingMatches() {
-          const now = new Date().toISOString();
-          const { data, error } = await supabase
-              .from('matches')
-              .select('*')
-              .gt('live_datetime', now)
-              .order('live_datetime', { ascending: true })
-              .limit(3);
-          if (error) {
-            console.error('Error fetching matches:', error);
-            return [];
-          }
-          return data;
-        }
-        
-        async function fetchGameById(gameId) {
-          const { data, error } = await supabase
-              .from('games')
-              .select('*')
-              .eq('id', gameId)
-              .single();
-          if (error) {
-            console.error(`Error fetching game with id ${gameId}:`, error);
-            return null;
-          }
-          return data;
-        }
-        
-        async function fetchTeamById(teamId) {
-          if (!teamId) return null;
-          const { data, error } = await supabase
-              .from('teams')
-              .select('*')
-              .eq('id', teamId)
-              .single();
-          if (error) {
-            console.error(`Error fetching team with id ${teamId}:`, error);
-            return null;
-          }
-          return data;
-        }
-        
-        async function fetchLatestYoutubeVideo() {
-          const { data, error } = await supabase
-              .from('youtube_videos')
-              .select('*')
-              .order('post_date', { ascending: false })
-              .limit(1)
-              .single();
-          if (error) {
-            console.error('Error fetching latest youtube video:', error);
-            return null;
-          }
-          return data;
-        }
-        
-        // Build match card HTML from fetched data
-        async function buildMatchCards() {
-          const matches = await fetchUpcomingMatches();
-          const cards = [];
-          for (const match of matches) {
-            const game = await fetchGameById(match.game_id);
-            if (match.team_b_id === null) {
-              cards.push({ id: `matchCard-${match.id}`, html: createMatchCardHTML(match, game) });
-            } else {
-              const teamA = await fetchTeamById(match.team_a_id);
-              const teamB = await fetchTeamById(match.team_b_id);
-              cards.push({ id: `matchCard2-${match.id}`, html: createMatchCard2HTML(match, game, teamA, teamB) });
-            }
-          }
-          return cards;
-        }
 
-        // Refresh match cards periodically without full page reload
+      try {
+        // Rafraîchit les cartes match sans recharger la page
         async function refreshMatchCards() {
           try {
             const newMatchCards = await buildMatchCards();
-            const newIds = newMatchCards.map(c => c.id).sort().join(',');
-
+            const newIds = newMatchCards.map((c) => c.id).sort().join(',');
             const currentMatchEls = document.querySelectorAll('.matchCard, .matchCard2');
-            const currentIds = Array.from(currentMatchEls).map(el => el.id).sort().join(',');
+            const currentIds = Array.from(currentMatchEls).map((el) => el.id).sort().join(',');
+            if (newIds === currentIds) return;
 
-            if (newIds === currentIds) return; // no changes
-
-            // Remove existing match cards from DOM
-            currentMatchEls.forEach(el => el.remove());
-
-            // Find insertion point: before the YouTube card, or before jersey2026, or at end
-            const insertBefore = document.getElementById('youtubeCard')
-                              || document.getElementById('jersey2026Card')
-                              || document.getElementById('shopCard');
-
+            currentMatchEls.forEach((el) => el.remove());
+            const insertBefore = document.getElementById('youtubeCard') || document.getElementById('shopCard');
             if (newMatchCards.length > 0) {
               const temp = document.createElement('div');
-              temp.innerHTML = newMatchCards.map(c => c.html).join('');
+              temp.innerHTML = newMatchCards.map((c) => c.html).join('');
               const fragment = document.createDocumentFragment();
-              while (temp.firstChild) {
-                fragment.appendChild(temp.firstChild);
-              }
-              if (insertBefore) {
-                insertBefore.parentNode.insertBefore(fragment, insertBefore);
-              } else {
-                container.appendChild(fragment);
-              }
+              while (temp.firstChild) fragment.appendChild(temp.firstChild);
+              if (insertBefore) insertBefore.parentNode.insertBefore(fragment, insertBefore);
+              else container.appendChild(fragment);
             }
-
-            // Restart carousel with updated cards
+            await waitForFonts();
+            fitAll(container);
             stopCarousel();
             setupCarousel();
             updateProfilePictures();
@@ -2522,57 +975,39 @@ function animateJersey2026Card(card) {
           }
         }
 
-        // Fetch data
-        const latestVideo = await fetchLatestYoutubeVideo();
-        const matchCards = await buildMatchCards();
+        const [latestVideo, matchCards] = await Promise.all([fetchLatestYoutubeVideo(), buildMatchCards()]);
 
-        // Create all card HTML
-        const vctBundleCardHTML = createVctBundleCardHTML();
-        const coDJersey2026CardHTML = createCoDJersey2026CardHTML();
-        const jersey2026CardHTML = createJersey2026CardHTML();
-        const tclMonitorCardHTML = createTclMonitorCardHTML();
-        const fortniteMapCardHTML = createFortniteMapCardHTML();
-        const rlSkinCardHTML = createRlSkinCardHTML();
+        // Les cartes dans l'ordre de la boucle.
+        // (Retirées : bundle VCT 2026, maillot rose 2026, maillot CDL 2026 ;
+        //  la voiture RL est retirée, le code créateur reste.)
+        const ALL = {
+          tcl:      { html: createTclMonitorCardHTML() },
+          rl:       { html: createRlSkinCardHTML() },
+          fortnite: { html: createFortniteMapCardHTML() },
+          matches:  { html: matchCards.map((c) => c.html).join(''), first: matchCards.find((c) => c.id.startsWith('matchCard-')), firstVs: matchCards.find((c) => c.id.startsWith('matchCard2-')) },
+          youtube:  { html: latestVideo ? createYoutubeCardHTML(latestVideo) : '' },
+          shop:     { html: createShopCardHTML() },
+          app:      { html: createDownloadTheAppCardHTML() },
+        };
 
-        // Create YouTube card if video exists
-        let youtubeCardHTML = '';
-        if (latestVideo) {
-          youtubeCardHTML = createYoutubeCardHTML(latestVideo);
+        let html;
+        if (ONLY) {
+          // Aperçu d'une seule carte
+          if (ONLY === 'match') html = ALL.matches.first?.html;
+          else if (ONLY === 'match2') html = ALL.matches.firstVs?.html;
+          else html = ALL[ONLY]?.html;
+          html = html || '';
+        } else {
+          html = ALL.tcl.html + ALL.rl.html + ALL.fortnite.html + ALL.matches.html + ALL.youtube.html + ALL.shop.html + ALL.app.html;
         }
+        container.innerHTML = html;
 
-        // Create shop and download app cards
-        const shopCardHTML = createShopCardHTML();
-        const downloadTheAppCardHTML = createDownloadTheAppCardHTML();
-
-        // Combine all cards in the correct order
-        container.innerHTML = coDJersey2026CardHTML +
-                            vctBundleCardHTML +
-                            tclMonitorCardHTML +
-                            rlSkinCardHTML +
-                            fortniteMapCardHTML +
-                            matchCards.map(c => c.html).join('') +
-                            youtubeCardHTML +
-                            jersey2026CardHTML +
-                            shopCardHTML +
-                            downloadTheAppCardHTML;
-
-        // Setup carousel and adjust font sizes
+        await waitForFonts();
+        fitAll(container);
         setupCarousel();
-        adjustShopUrlFontSize();
-
-        // Adjust YouTube title size if the card exists
-        if (latestVideo) {
-          setTimeout(() => {
-            adjustYoutubeTitleSize();
-          }, 500);
-        }
-
-        // Update profile pictures for match cards
         updateProfilePictures();
 
-        // Refresh match cards every 10 minutes
-        setInterval(refreshMatchCards, 600000);
-        
+        if (!ONLY && !DEMO) setInterval(refreshMatchCards, 600000);
       } catch (error) {
         console.error('Error loading cards:', error);
       } finally {
@@ -2580,7 +1015,7 @@ function animateJersey2026Card(card) {
       }
     }
 
-    document.addEventListener('DOMContentLoaded', async function() {
+    document.addEventListener('DOMContentLoaded', async function () {
       try {
         await loadCards();
       } catch (error) {
@@ -2588,7 +1023,6 @@ function animateJersey2026Card(card) {
         document.querySelector('.loading').textContent = 'Error loading carousel. Please refresh the page.';
       }
     });
-    
   </script>
 </body>
 </html>
