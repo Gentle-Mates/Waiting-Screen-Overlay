@@ -230,10 +230,20 @@
       left: 60px; right: 60px; bottom: 40px;
       height: 10px;
       border-radius: 5px;
-      background: var(--bar);
       transform: scaleX(0);
       transform-origin: left center;
       z-index: 3;
+    }
+    /* Barre de progression : piste pâle + remplissage sur la durée du widget */
+    .bar::before, .bar::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit;
+      background: var(--bar); transform-origin: left center;
+    }
+    .bar::before { opacity: 0.25; }
+    .bar::after { transform: scaleX(0); }
+    .card.play .bar::after {
+      transform: scaleX(1);
+      transition: transform var(--progress, 15000ms) linear;
     }
     .col-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 
@@ -1144,6 +1154,8 @@
         const d = isMatch ? (CARD_DURATIONS.matchCard ?? CARD_DURATIONS.default) : (CARD_DURATIONS[card.id] ?? CARD_DURATIONS.default);
         const ms = FAST ? Math.min(d, FAST_DURATION) : d;
         card.dataset.duration = ms;
+        // la barre se remplit de l'apparition (~0,55 s) jusqu'au widget suivant
+        card.style.setProperty('--progress', `${Math.max(ms - 550, 1000)}ms`);
         return ms;
       });
 
