@@ -244,7 +244,17 @@
     .m-when .figure { font-size: 172px; line-height: 1; letter-spacing: -0.02em; margin-top: 8px; white-space: nowrap; }
     .m-who { display: flex; align-items: center; justify-content: flex-end; gap: 32px; min-width: 0; }
     .m-who-text { flex: 1; min-width: 0; text-align: right; }
-    .m-who-text .kicker { margin-bottom: 6px; }
+    .m-who-text .kicker { margin-bottom: 6px; white-space: nowrap; }
+    .side-name { white-space: nowrap; }
+    /* Comme le calendrier de l'app : la barre d'une équipe à nous finit par un point à sa couleur */
+    .bar.has-side { right: 82px; }
+    .side-dot {
+      position: absolute; right: 60px; bottom: 38px; width: 14px; height: 14px; border-radius: 50%;
+      opacity: 0; transform: scale(0); transition: opacity .4s ease, transform .5s cubic-bezier(.34,1.56,.64,1);
+      transition-delay: 1.1s;
+    }
+    .card.play .side-dot { opacity: 1; transform: scale(1); }
+    .card:not(.play) .side-dot { transition: none; }
     .headline { display: block; width: 100%; font-size: 100px; }
     .m-logo { width: 184px; height: 184px; object-fit: contain; flex-shrink: 0; }
     .m-name {
@@ -288,11 +298,12 @@
     }
     .yt-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .yt-thumb-wrap::after { content: ""; position: absolute; inset: 0; border-radius: 28px; border: 3px solid rgba(255, 255, 255, 0.55); }
+    #youtubeCard .body { padding-top: 34px; }
     .yt-hero { font-size: 112px; line-height: 1.0; white-space: nowrap; }
     .youtube-title { display: block; font-family: 'M8Blk', sans-serif; font-size: 28px; line-height: 35px; color: var(--ink); }
 
     /* ----------------- SHOP ----------------- */
-    #shopCard { --c1: #F4BAE9; --c2: #E0449A; --bar: #E0449A; }
+    #shopCard { --c1: #E0449A; --c2: #B23CFF; --bar: #E0449A; }
     .shop-stage { position: absolute; left: 0; bottom: 0; width: 640px; height: 100%; z-index: 1; }
     .shop-item { position: absolute; bottom: -30px; height: auto; filter: drop-shadow(0 24px 30px rgba(17, 19, 15, 0.28)); }
     .shop-item-1 { width: 480px; left: -30px; }
@@ -320,7 +331,18 @@
     #shopCard.has-banner .col-text { margin-left: 0; gap: 10px; }
     .coll-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
     .coll-title { font-size: 150px; line-height: 0.92; white-space: nowrap; }
-    .coll-row .pill { align-self: flex-end; margin-bottom: 10px; }
+    .coll-row .cta-text { align-self: flex-end; margin-bottom: 18px; }
+    /* Appel à l'action : texte gras rose clair (remplace les pills) */
+    .cta-text {
+      font-family: 'M8Blk', sans-serif;
+      font-weight: 900;
+      font-size: 34px;
+      line-height: 40px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #EFB8FA;
+      white-space: nowrap;
+    }
     .pill {
       display: inline-flex;
       align-self: flex-start;
@@ -353,50 +375,116 @@
     .qr-code { width: 100%; height: 100%; object-fit: contain; display: block; }
     .app-cta { display: flex; flex-direction: column; gap: 14px; }
     .app-cta .muted { font-size: 22px; line-height: 28px; }
+    /* Téléphone 3D : épaisseur réelle (couches empilées en Z), boutons latéraux,
+       balancement naturel sur deux axes à des périodes différentes (jamais
+       mécanique), reflet qui glisse sur l'écran avec l'inclinaison, ombre au sol. */
     .phone-stage {
       position: absolute;
-      right: 70px; top: 0; bottom: 0;
-      width: 300px;
+      right: 66px; top: 0; bottom: 0;
+      width: 320px;
       display: flex; align-items: center; justify-content: center;
       z-index: 2;
-      perspective: 1400px;
+      perspective: 1600px;
     }
-    .phone-float { animation: phoneFloat 7s ease-in-out infinite; transform-style: preserve-3d; }
-    @keyframes phoneFloat {
-      0%, 100% { transform: rotateY(-16deg) rotateX(4deg) rotateZ(2deg) translateY(0); }
-      50%      { transform: rotateY(-8deg) rotateX(2deg) rotateZ(1deg) translateY(-12px); }
+    .phone-shadow {
+      position: absolute; left: 50%; bottom: 34px; width: 230px; height: 34px; margin-left: -115px;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(0,0,0,0.55), rgba(0,0,0,0));
+      animation: phoneShadow 9s ease-in-out infinite; animation-play-state: paused;
     }
-    .phone {
-      position: relative;
-      width: 252px; height: 540px;
-      border-radius: 46px;
-      padding: 9px;
-      background: linear-gradient(145deg, #5b5f6b, #17181c 40%, #2b2d33 70%, #6a6e7a);
-      box-shadow: 0 40px 60px rgba(0, 0, 0, 0.55), 0 0 80px rgba(122, 43, 255, 0.35);
+    .phone-sway  { transform-style: preserve-3d; animation: phoneSwayY 9s ease-in-out infinite; animation-play-state: paused; }
+    .phone-tilt  { transform-style: preserve-3d; animation: phoneSwayX 6.3s ease-in-out infinite; animation-play-state: paused; }
+    .card.active .phone-sway, .card.active .phone-tilt, .card.active .phone-shadow, .card.active .glare { animation-play-state: running; }
+    @keyframes phoneSwayY {
+      0%, 100% { transform: translateY(0)     rotateY(-24deg) rotateZ(3deg); }
+      50%      { transform: translateY(-16px) rotateY(-11deg) rotateZ(1deg); }
+    }
+    @keyframes phoneSwayX {
+      0%, 100% { transform: rotateX(9deg); }
+      50%      { transform: rotateX(2deg); }
+    }
+    @keyframes phoneShadow {
+      0%, 100% { transform: scaleX(1);    opacity: 1; }
+      50%      { transform: scaleX(0.86); opacity: 0.7; }
+    }
+    .phone { position: relative; width: 252px; height: 540px; transform-style: preserve-3d; }
+    /* épaisseur : tranches du châssis en titane, de l'arrière vers l'avant */
+    .phone .slab {
+      position: absolute; inset: 0; border-radius: 46px;
+      background: linear-gradient(90deg, #2a2c31, #6c707b 18%, #3a3c42 50%, #7a7e89 82%, #2a2c31);
+    }
+    .phone .slab:nth-child(1) { transform: translateZ(-16px); box-shadow: 0 40px 70px rgba(0,0,0,0.55); }
+    .phone .slab:nth-child(2) { transform: translateZ(-13px); }
+    .phone .slab:nth-child(3) { transform: translateZ(-10px); }
+    .phone .slab:nth-child(4) { transform: translateZ(-7px); }
+    .phone .slab:nth-child(5) { transform: translateZ(-4px); }
+    .phone .btn { position: absolute; width: 5px; border-radius: 3px; background: linear-gradient(90deg, #4b4e57, #8d919c); transform: translateZ(-8px); }
+    .phone .btn-power  { right: -3px; top: 150px; height: 74px; }
+    .phone .btn-vol-up { left: -3px;  top: 128px; height: 48px; }
+    .phone .btn-vol-dn { left: -3px;  top: 186px; height: 48px; }
+    /* face avant : bord métal fin + écran */
+    .phone .front {
+      position: absolute; inset: 0; border-radius: 46px; padding: 9px;
+      background: linear-gradient(145deg, #8a8e99, #1b1c20 30%, #111215 70%, #6a6e7a);
+      transform: translateZ(0);
+      box-shadow: 0 0 80px rgba(122, 43, 255, 0.32);
     }
     .screen { position: relative; width: 100%; height: 100%; border-radius: 38px; overflow: hidden; background: #000; }
     .screen-image { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-    .screen::after { /* reflet */
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(115deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 38%);
-      pointer-events: none;
+    .screen .glass { /* reflet fixe très léger sur le verre */
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 30%);
+    }
+    .screen .glare { /* reflet mobile, synchronisé sur le balancement */
+      position: absolute; top: -20%; bottom: -20%; left: -120%; width: 90%; pointer-events: none;
+      background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.13) 45%, rgba(255,255,255,0.20) 50%, rgba(255,255,255,0.13) 55%, rgba(255,255,255,0) 100%);
+      transform: skewX(-12deg);
+      animation: glare 9s ease-in-out infinite; animation-play-state: paused;
+    }
+    @keyframes glare {
+      0%, 100% { left: -70%; }
+      50%      { left: 85%; }
     }
 
     /* ----------------- FORTNITE MAP ----------------- */
     #fortniteMapCard { --c1: #F77514; --c2: #FFC24A; --bar: #F77514; }
-    #fortniteMapCard .body { align-items: center; justify-content: center; gap: 64px; }
-    .fn-col { width: 500px; display: flex; flex-direction: column; align-items: center; gap: 26px; }
-    .fn-visual { width: 100%; height: 290px; display: flex; align-items: center; justify-content: center; }
-    .fn-visual .fn-map { width: 104%; }
-    .fn-map { width: 100%; }
-    .fortnite-map-image { width: 100%; height: auto; display: block; filter: drop-shadow(0 20px 28px rgba(17, 19, 15, 0.25)); }
-    .fn-thumb {
+    /* Deux temps : 1) la map 1 seule en grand ; 2) elle se réduit dans une tuile 16:9
+       et la map 2v2 arrive à côté, dans une tuile identique (mêmes formats). */
+    .fn-stage { position: absolute; inset: 0; z-index: 1; }
+    .fn-pos { position: absolute; transition: left 1.1s cubic-bezier(.65,0,.2,1), top 1.1s cubic-bezier(.65,0,.2,1), width 1.1s cubic-bezier(.65,0,.2,1), font-size 1.1s cubic-bezier(.65,0,.2,1), opacity .7s ease, transform 1.1s cubic-bezier(.65,0,.2,1); }
+    .card:not(.play) .fn-pos { transition: none; }
+    .fn-m1 { left: 322px; top: 108px; width: 560px; z-index: 3; }
+    .fn-frame {
       position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 26px; overflow: hidden;
-      box-shadow: 0 20px 28px rgba(17, 19, 15, 0.25);
+      box-shadow: 0 22px 34px rgba(17, 19, 15, 0.28);
     }
-    .fn-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .fn-thumb::after { content: ""; position: absolute; inset: 0; border-radius: 26px; border: 3px solid rgba(255, 255, 255, 0.6); }
-    #fortniteMapCard .map-code { font-size: 82px; white-space: nowrap; }
+    .fn-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fn-frame::after { content: ""; position: absolute; inset: 0; border-radius: 26px; border: 3px solid rgba(255, 255, 255, 0.6); }
+    /* Repli tant que assets/fortnite-map-1.jpg (16:9) n'est pas dans le repo : ancienne vignette sur fond ciel */
+    .fn-frame.fallback {
+      background:
+        radial-gradient(120% 90% at 70% 20%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 55%),
+        linear-gradient(160deg, #8FE3FF 0%, #46C3F0 55%, #2E9FE0 100%);
+    }
+    .fn-frame.fallback img { object-fit: contain; padding: 4% 3%; }
+    .fn-c1 { left: 602px; top: 446px; transform: translateX(-50%); z-index: 3; white-space: nowrap; }
+    .fn-c1 .map-code { font-size: 96px; transition: font-size 1.1s cubic-bezier(.65,0,.2,1); }
+    .fn-tile {
+      width: 500px; height: 281px; border-radius: 26px; overflow: hidden;
+      box-shadow: 0 20px 28px rgba(17, 19, 15, 0.25);
+      opacity: 0; transform: scale(0.94);
+    }
+    .fn-tile::after { content: ""; position: absolute; inset: 0; border-radius: 26px; border: 3px solid rgba(255, 255, 255, 0.6); }
+    .fn-tile2 { position: absolute; left: 632px; top: 128px; z-index: 2; transform: translateX(60px) scale(0.94); }
+    .fn-tile2 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fn-c2 { white-space: nowrap; left: 882px; top: 432px; transform: translateX(-50%) translateY(24px); opacity: 0; z-index: 3; }
+    .fn-c2 .map-code { font-size: 82px; }
+
+    #fortniteMapCard.phase2 .fn-m1 { left: 72px; top: 128px; width: 500px; }
+    #fortniteMapCard.phase2 .fn-c1 { left: 322px; top: 432px; }
+    #fortniteMapCard.phase2 .fn-c1 .map-code { font-size: 82px; }
+    #fortniteMapCard.phase2 .fn-tile2 { opacity: 1; transform: none; transition-delay: .25s; }
+    #fortniteMapCard.phase2 .fn-c2 { opacity: 1; transform: translateX(-50%); transition-delay: .45s; }
     .map-code {
       display: inline-block;
       font-family: 'M8Tusker', sans-serif;
@@ -410,7 +498,7 @@
     }
 
     /* ----------------- RL CREATOR CODE ----------------- */
-    #rlSkinCard { --c1: #0B86D4; --c2: #8936FF; --bar: #0B86D4; }
+    #rlSkinCard { --c1: #7F0CFF; --c2: #C05BFF; --bar: #7F0CFF; }
     #rlSkinCard .body { flex-direction: column; justify-content: center; gap: 10px; }
     .rl-car { height: 230px; width: auto; object-fit: contain; filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.5)); }
     .rl-code-image { width: 1000px; height: auto; display: block; }
@@ -418,7 +506,7 @@
 
     /* ----------------- TCL MONITOR ----------------- */
     #tclMonitorCard { --c1: #836ECE; --c2: #C9BDF5; --bar: #836ECE; }
-    .tcl-monitor-image { height: 440px; width: auto; flex-shrink: 0; filter: drop-shadow(0 24px 30px rgba(17, 19, 15, 0.3)); }
+    .tcl-monitor-image { height: 412px; margin-top: 16px; width: auto; flex-shrink: 0; filter: drop-shadow(0 24px 30px rgba(17, 19, 15, 0.3)); }
     .tcl-monitor-text { font-size: 150px; line-height: 1.0; white-space: nowrap; }
     .tcl-monitor-text .highlight { color: #836ECE; }
 
@@ -584,8 +672,8 @@
         return new Date(guess.getTime() - ((offsetH + 24) % 24) * 3600 * 1000).toISOString();
       };
       return [
-        { id: 'demo1', game_id: 1, team_a_id: 1, team_b_id: 53, name: 'Kick Off Londres - Play-ins', live_datetime: at(0, 21), twitch_live_link: 'twitch.tv/itachi' },
-        { id: 'demo2', game_id: 2, team_a_id: 1, team_b_id: null, name: 'Performance Cup - Round 1', live_datetime: at(1, 17), twitch_live_link: 'twitch.tv/snayzy' },
+        { id: 'demo1', game_id: 1, team_a_id: 154, team_b_id: 53, name: 'Kick Off Londres - Play-ins', live_datetime: at(0, 21), twitch_live_link: 'twitch.tv/itachi' },
+        { id: 'demo2', game_id: 2, team_a_id: 155, team_b_id: null, name: 'Performance Cup - Round 1', live_datetime: at(1, 17), twitch_live_link: 'twitch.tv/snayzy' },
         { id: 'demo3', game_id: 10, team_a_id: 1, team_b_id: null, name: 'Warzone - Heads of Hajin', live_datetime: at(3, 18), twitch_live_link: 'twitch.tv/chowh1' },
       ];
     }
@@ -601,7 +689,16 @@
     const ASSETS = 'https://gmrxbbhhyyrtmsftofdp.supabase.co/storage/v1/object/public/gentle-mates-assets/livedata-overlay';
     const ASSETS_AUTH = 'https://auth.gentlemates.com/storage/v1/object/public/gentle-mates-assets/livedata-overlay';
 
-    function createMatchCardHTML(match, game, teamB) {
+    // Couleur des équipes "à nous" (comme l'app, src/modules/teams/ourSide.ts, thème sombre)
+    const GENTLE_MATES_TEAM_ID = 1;
+    const TEAM_COLORS = { 'gentle pink': '#E890E0', 'gentle green': '#C8F818' };
+    // Équipe A à nommer sur la carte : une équipe à nous autre que l'orga (pas pour un event)
+    function getOurSide(teamA, game) {
+      if (!teamA || teamA.id === GENTLE_MATES_TEAM_ID || game?.name === 'Event') return null;
+      return { name: teamA.name, color: TEAM_COLORS[teamA.name.trim().toLowerCase()] || null };
+    }
+
+    function createMatchCardHTML(match, game, teamB, teamA = null) {
       const when = formatWhen(match.live_datetime, match.is_time_tbc);
       const twitchLink = match.twitch_live_link;
       const channelName = twitchLink ? extractChannelName(twitchLink).toUpperCase() : 'GENTLE MATES';
@@ -616,6 +713,9 @@
       const logo = hasOpponent ? (teamB.white_logo_url || teamB.dark_logo_url || '') : '';
       const logoTint = hasOpponent && !teamB.white_logo_url;
       const kind = hasOpponent ? 'matchCard2' : 'matchCard';
+      const side = getOurSide(teamA, game);
+      const sideName = side ? `<span class="side-name"${side.color ? ` style="color:${side.color}"` : ''}>${esc(side.name)}</span>` : '';
+      const whoKicker = hasOpponent ? `<div class="kicker">${sideName ? sideName + ' ' : ''}VS</div>` : (sideName ? `<div class="kicker">${sideName}</div>` : '');
 
       return `
         <div id="${kind}-${match.id}" class="card dark ${kind}" style="--c1:${c1};--c2:${c2};--bar:${c1};">
@@ -635,7 +735,7 @@
               </div>
               <div class="m-who r" style="--i:2">
                 <div class="m-who-text">
-                  ${hasOpponent ? '<div class="kicker">VS</div>' : ''}
+                  ${whoKicker}
                   <span class="tusker headline" data-fit="${hasOpponent ? '104,56,2' : '96,48,3'}">${esc(headline)}</span>
                 </div>
                 ${logo ? `<img class="m-logo${logoTint ? ' tint' : ''}" src="${esc(logo)}" alt="${esc(teamB?.name)}">` : ''}
@@ -650,7 +750,8 @@
               ${hasOpponent ? `<div class="m-name">${esc(match.name)}</div>` : ''}
             </div>
           </div>
-          <div class="bar" style="--i:5"></div>
+          <div class="bar${side?.color ? ' has-side' : ''}" style="--i:5"></div>
+          ${side?.color ? `<i class="side-dot" style="background:${side.color}"></i>` : ''}
         </div>`;
     }
 
@@ -690,31 +791,23 @@
 
     function createFortniteMapCardHTML() {
       return `
-        <div id="fortniteMapCard" class="card">
+        <div id="fortniteMapCard" class="card" data-phase2="0.42">
           ${WASH}
           <div class="content">
             <div class="head r" style="--i:0">
               <div class="label">Maps Fortnite Gentle Mates</div>
               <div class="label muted">Publicité</div>
             </div>
-            <div class="body">
-              <div class="fn-col">
-                <div class="fn-visual">
-                  <div class="fn-map r zoom" style="--i:1">
-                    <img class="fortnite-map-image" src="${ASSETS}/Overlay%20Map%20Fortnite/Fortnite-Map-Thumbnail-Cropped.png" alt="Map Fortnite Gentle Mates">
-                  </div>
-                </div>
-                <div class="r" style="--i:3"><span class="map-code pop" style="--i:3">4163-3140-1867</span></div>
-              </div>
-              <div class="fn-col">
-                <div class="fn-visual">
-                  <div class="fn-thumb r zoom" style="--i:2">
-                    <img src="assets/fortnite-map-2v2.jpg" alt="Map Fortnite 2v2 Gentle Mates">
-                  </div>
-                </div>
-                <div class="r" style="--i:4"><span class="map-code pop" style="--i:4">7760-2159-4287</span></div>
-              </div>
-            </div>
+            <div class="body"></div>
+          </div>
+          <div class="fn-stage">
+            <div class="fn-pos fn-tile fn-tile2"><img src="assets/fortnite-map-2v2.jpg" alt="Map Fortnite 2v2 Gentle Mates"></div>
+            <div class="fn-pos fn-m1"><div class="r zoom" style="--i:1"><div class="fn-frame">
+              <img src="assets/fortnite-map-1.jpg" alt="Map Fortnite Gentle Mates"
+                   onerror="this.onerror=null;this.parentNode.classList.add('fallback');this.src='${ASSETS}/Overlay%20Map%20Fortnite/Fortnite-Map-Thumbnail-Cropped.png'">
+            </div></div></div>
+            <div class="fn-pos fn-c1"><div class="r" style="--i:3"><span class="map-code pop" style="--i:3">4163-3140-1867</span></div></div>
+            <div class="fn-pos fn-c2"><span class="map-code">7760-2159-4287</span></div>
           </div>
           <div class="bar" style="--i:5"></div>
         </div>`;
@@ -722,19 +815,25 @@
 
     // Carte "code créateur" Rocket League. La voiture est retirée tant qu'on
     // n'a pas le PNG de la nouvelle (RL_CAR_IMAGE_URL), le code reste mis en avant.
-    function createRlSkinCardHTML() {
-      const base = `${ASSETS_AUTH}/Overlay%20Rocket%20League%20Skin`;
+    const ROCKET_LEAGUE_GAME_ID = 1;
+    function createRlSkinCardHTML(game) {
+      // Pictogramme du jeu devant le nom, comme sur les cartes match
+      const picto = game?.black_pictogram_url || game?.colored_pictogram_url || '';
+      const pictoTint = Boolean(game?.black_pictogram_url);
       return `
         <div id="rlSkinCard" class="card dark${RL_CAR_IMAGE_URL ? ' has-car' : ''}">
           ${WASH}
           <div class="content">
             <div class="head r" style="--i:0">
-              <div class="label">Rocket League</div>
+              <div class="head-side">
+                ${picto ? `<img class="picto${pictoTint ? ' tint' : ''}" src="${esc(picto)}" alt="">` : ''}
+                <div class="label">Rocket League</div>
+              </div>
               <div class="label muted">Publicité</div>
             </div>
             <div class="body">
               ${RL_CAR_IMAGE_URL ? `<img class="rl-car r from-left" style="--i:1" src="${esc(RL_CAR_IMAGE_URL)}" alt="">` : ''}
-              <img class="rl-code-image r zoom pop" style="--i:2" src="${base}/CodeCreatorGentleMatesRL.png" alt="Code créateur GentleMates">
+              <img class="rl-code-image r zoom pop" style="--i:2" src="assets/rl-code-purple.png" alt="Code créateur GentleMates">
             </div>
           </div>
           <div class="bar" style="--i:5"></div>
@@ -751,7 +850,7 @@
               <div class="label muted">Publicité</div>
             </div>
             <div class="body">
-              <img class="tcl-monitor-image r from-left" style="--i:1" src="${ASSETS_AUTH}/Overlay%20TCL%20Screen/TCL-12-2025_1.png" alt="TCL Monitor">
+              <img class="tcl-monitor-image r from-left" style="--i:1" src="assets/tcl-monitor-m8.png" alt="TCL Monitor">
               <div class="col-text">
                 <div class="tusker tcl-monitor-text r from-right" style="--i:2" data-fit="150,90,2">TCL <span class="highlight">×</span> M8<br>MONITOR</div>
               </div>
@@ -815,7 +914,7 @@
                 <div class="kicker r from-left" style="--i:1">Nouvelle collection</div>
                 <div class="coll-row">
                   <div class="tusker coll-title r from-left" style="--i:2" data-fit="150,84,1">${esc(collection.title)}</div>
-                  <div class="pill r from-right" style="--i:3">GENTLEMATES.COM/SHOP</div>
+                  <div class="cta-text r from-right" style="--i:3">GENTLEMATES.COM/SHOP</div>
                 </div>
               </div>
             </div>
@@ -828,7 +927,7 @@
       if (collection) return createCollectionCardHTML(collection);
       const base = `${ASSETS_AUTH}/Overlay%20Merch%20M8`;
       return `
-        <div id="shopCard" class="card">
+        <div id="shopCard" class="card dark">
           ${WASH}
           <div class="shop-stage">
             <img class="shop-item shop-item-1 r from-left" style="--i:1" src="${base}/MannequinHoodieLiveLovePlayBordeaux.png" alt="">
@@ -842,7 +941,7 @@
             <div class="body">
               <div class="col-text">
                 <div class="tusker merch-text r from-right" style="--i:3" data-fit="112,72,2">MERCH<br>DISPONIBLE</div>
-                <div class="pill r from-right" style="--i:4">GENTLEMATES.COM/SHOP</div>
+                <div class="cta-text r from-right" style="--i:4">GENTLEMATES.COM/SHOP</div>
               </div>
             </div>
           </div>
@@ -861,9 +960,17 @@
         <div id="downloadTheApp" class="card dark">
           ${WASH}
           <div class="phone-stage r from-right" style="--i:1">
-            <div class="phone-float">
-              <div class="phone"><div class="screen">${img(APP_SCREEN, 'screen-image', "Écran de l'app")}</div></div>
-            </div>
+            <div class="phone-shadow"></div>
+            <div class="phone-sway"><div class="phone-tilt">
+              <div class="phone">
+                <i class="slab"></i><i class="slab"></i><i class="slab"></i><i class="slab"></i><i class="slab"></i>
+                <i class="btn btn-power"></i><i class="btn btn-vol-up"></i><i class="btn btn-vol-dn"></i>
+                <div class="front"><div class="screen">
+                  ${img(APP_SCREEN, 'screen-image', "Écran de l'app")}
+                  <i class="glass"></i><i class="glare"></i>
+                </div></div>
+              </div>
+            </div></div>
           </div>
           <div class="content">
             <div class="head r" style="--i:0">
@@ -879,7 +986,7 @@
                 <div class="app-row r" style="--i:3">
                   <div class="qr-box">${img(APP_QR, 'qr-code', 'QR code de l\'app')}</div>
                   <div class="app-cta">
-                    <div class="pill pop" style="--i:4">TÉLÉCHARGEZ L'APP</div>
+                    <div class="cta-text">TÉLÉCHARGEZ L'APP</div>
                     <div class="label muted">Scannez · iOS &amp; Android</div>
                   </div>
                 </div>
@@ -980,13 +1087,20 @@
     // =====================================================================
     function resetCardElements(card) {
       if (!card) return;
-      card.classList.remove('play');
+      clearTimeout(card._phaseTimer);
+      card.classList.remove('play', 'phase2');
     }
 
     function animateCardElements(card) {
       if (!card) return;
       // Deux frames : l'état "caché" doit être peint avant de lancer les transitions.
       requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('play')));
+      // Carte en deux temps (Fortnite) : passe en phase 2 à data-phase2 × sa durée
+      if (card.dataset.phase2) {
+        clearTimeout(card._phaseTimer);
+        const at = Number(card.dataset.phase2) * Number(card.dataset.duration || 17000);
+        card._phaseTimer = setTimeout(() => card.classList.add('phase2'), at);
+      }
     }
 
     let carouselTimeoutId = null;
@@ -1008,7 +1122,9 @@
       const durations = Array.from(cards).map((card) => {
         const isMatch = card.classList.contains('matchCard') || card.classList.contains('matchCard2');
         const d = isMatch ? (CARD_DURATIONS.matchCard ?? CARD_DURATIONS.default) : (CARD_DURATIONS[card.id] ?? CARD_DURATIONS.default);
-        return FAST ? Math.min(d, FAST_DURATION) : d;
+        const ms = FAST ? Math.min(d, FAST_DURATION) : d;
+        card.dataset.duration = ms;
+        return ms;
       });
 
       function showCard(nextIndex) {
@@ -1053,8 +1169,10 @@
       for (const match of matches) {
         const game = await fetchGameById(match.game_id);
         const teamB = match.team_b_id === null ? null : await fetchTeamById(match.team_b_id);
+        const needsTeamA = match.team_a_id != null && match.team_a_id !== GENTLE_MATES_TEAM_ID;
+        const teamA = needsTeamA ? await fetchTeamById(match.team_a_id) : null;
         const kind = match.team_b_id === null ? 'matchCard' : 'matchCard2';
-        cards.push({ id: `${kind}-${match.id}`, html: createMatchCardHTML(match, game, teamB) });
+        cards.push({ id: `${kind}-${match.id}`, html: createMatchCardHTML(match, game, teamB, teamA) });
       }
       return cards;
     }
@@ -1098,14 +1216,14 @@
           }
         }
 
-        const [latestVideo, matchCards, latestCollection] = await Promise.all([fetchLatestYoutubeVideo(), buildMatchCards(), fetchLatestBannerCollection()]);
+        const [latestVideo, matchCards, latestCollection, rlGame] = await Promise.all([fetchLatestYoutubeVideo(), buildMatchCards(), fetchLatestBannerCollection(), fetchGameById(ROCKET_LEAGUE_GAME_ID)]);
 
         // Les cartes dans l'ordre de la boucle.
         // (Retirées : bundle VCT 2026, maillot rose 2026, maillot CDL 2026 ;
         //  la voiture RL est retirée, le code créateur reste.)
         const ALL = {
           tcl:      { html: createTclMonitorCardHTML() },
-          rl:       { html: createRlSkinCardHTML() },
+          rl:       { html: createRlSkinCardHTML(rlGame) },
           fortnite: { html: createFortniteMapCardHTML() },
           matches:  { html: matchCards.map((c) => c.html).join(''), first: matchCards.find((c) => c.id.startsWith('matchCard-')), firstVs: matchCards.find((c) => c.id.startsWith('matchCard2-')) },
           youtube:  { html: latestVideo ? createYoutubeCardHTML(latestVideo) : '' },
