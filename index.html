@@ -448,18 +448,27 @@
 
     /* ----------------- FORTNITE MAP ----------------- */
     #fortniteMapCard { --c1: #F77514; --c2: #FFC24A; --bar: #F77514; }
-    /* Deux temps : 1) la map 1 seule en grand ; 2) elle se réduit dans une tuile 16:9
-       et la map 2v2 arrive à côté, dans une tuile identique (mêmes formats). */
+    /* Deux temps : 1) la map 1 seule, en grand ; 2) elle se réduit et s'incline à
+       gauche, la map 2v2 arrive de la droite (badge NOUVEAU). Chaque map est une
+       carte 16:9 avec son code épinglé en étiquette sur le bord bas. Tout bouge en
+       transform (léger pour OBS). */
     .fn-stage { position: absolute; inset: 0; z-index: 1; }
-    .fn-pos { position: absolute; transition: left 1.1s cubic-bezier(.65,0,.2,1), top 1.1s cubic-bezier(.65,0,.2,1), width 1.1s cubic-bezier(.65,0,.2,1), font-size 1.1s cubic-bezier(.65,0,.2,1), opacity .7s ease, transform 1.1s cubic-bezier(.65,0,.2,1); }
-    .card:not(.play) .fn-pos { transition: none; }
-    .fn-m1 { left: 322px; top: 108px; width: 560px; z-index: 3; }
+    .fn-map {
+      position: absolute; left: 292px; top: 116px; width: 620px;
+      transform-origin: 50% 50%;
+      transition: transform 1.2s cubic-bezier(.65,0,.2,1), opacity .8s ease;
+    }
+    .card:not(.play) .fn-map, .card:not(.play) .fn-badge { transition: none; }
+    .fn-m1 { transform: rotate(-2deg); z-index: 3; }
+    .fn-m2 { transform: translate(760px, 60px) rotate(14deg) scale(0.78); opacity: 0; z-index: 2; }
+    #fortniteMapCard.phase2 .fn-m1 { transform: translate(-272px, 34px) rotate(-4deg) scale(0.78); }
+    #fortniteMapCard.phase2 .fn-m2 { transform: translate(272px, 34px) rotate(4deg) scale(0.78); opacity: 1; transition-delay: .15s; }
     .fn-frame {
-      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 26px; overflow: hidden;
-      box-shadow: 0 22px 34px rgba(17, 19, 15, 0.28);
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden;
+      box-shadow: 0 26px 44px rgba(17, 19, 15, 0.30);
     }
     .fn-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .fn-frame::after { content: ""; position: absolute; inset: 0; border-radius: 26px; border: 3px solid rgba(255, 255, 255, 0.6); }
+    .fn-frame::after { content: ""; position: absolute; inset: 0; border-radius: 28px; border: 4px solid rgba(255, 255, 255, 0.75); }
     /* Repli tant que assets/fortnite-map-1.jpg (16:9) n'est pas dans le repo : ancienne vignette sur fond ciel */
     .fn-frame.fallback {
       background:
@@ -467,29 +476,31 @@
         linear-gradient(160deg, #8FE3FF 0%, #46C3F0 55%, #2E9FE0 100%);
     }
     .fn-frame.fallback img { object-fit: contain; padding: 4% 3%; }
-    .fn-c1 { left: 602px; top: 446px; transform: translateX(-50%); z-index: 3; white-space: nowrap; }
-    .fn-c1 .map-code { font-size: 96px; transition: font-size 1.1s cubic-bezier(.65,0,.2,1); }
-    .fn-tile {
-      width: 500px; height: 281px; border-radius: 26px; overflow: hidden;
-      box-shadow: 0 20px 28px rgba(17, 19, 15, 0.25);
-      opacity: 0; transform: scale(0.94);
+    .fn-tag {
+      position: absolute; left: 50%; bottom: -50px; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 18px;
+      padding: 4px 30px 0 26px; border-radius: 24px;
+      background: #11130F;
+      box-shadow: 0 16px 30px rgba(17, 19, 15, 0.35), 0 0 0 4px rgba(255, 255, 255, 0.75);
+      white-space: nowrap;
     }
-    .fn-tile::after { content: ""; position: absolute; inset: 0; border-radius: 26px; border: 3px solid rgba(255, 255, 255, 0.6); }
-    .fn-tile2 { position: absolute; left: 632px; top: 128px; z-index: 2; transform: translateX(60px) scale(0.94); }
-    .fn-tile2 img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .fn-c2 { white-space: nowrap; left: 882px; top: 432px; transform: translateX(-50%) translateY(24px); opacity: 0; z-index: 3; }
-    .fn-c2 .map-code { font-size: 82px; }
-
-    #fortniteMapCard.phase2 .fn-m1 { left: 72px; top: 128px; width: 500px; }
-    #fortniteMapCard.phase2 .fn-c1 { left: 322px; top: 432px; }
-    #fortniteMapCard.phase2 .fn-c1 .map-code { font-size: 82px; }
-    #fortniteMapCard.phase2 .fn-tile2 { opacity: 1; transform: none; transition-delay: .25s; }
-    #fortniteMapCard.phase2 .fn-c2 { opacity: 1; transform: translateX(-50%); transition-delay: .45s; }
+    .fn-tag .kicker { font-size: 22px; line-height: 26px; color: #B3AD9F; }
+    .fn-tag .map-code { font-size: 78px; }
+    .fn-badge {
+      position: absolute; right: -22px; top: -22px;
+      padding: 12px 20px 10px; border-radius: 16px;
+      background: #E0449A; color: #fff;
+      font-family: 'M8Blk', sans-serif; font-size: 26px; letter-spacing: 0.08em;
+      transform: rotate(8deg) scale(0); transition: transform .5s cubic-bezier(.34,1.56,.64,1) 1.2s;
+      box-shadow: 0 10px 20px rgba(17, 19, 15, 0.3);
+    }
+    #fortniteMapCard.phase2 .fn-badge { transform: rotate(8deg) scale(1.28); }
     .map-code {
       display: inline-block;
       font-family: 'M8Tusker', sans-serif;
       font-size: 112px;
-      line-height: 1.0;
+      line-height: 1.18;
+      padding-top: 0.06em;
       letter-spacing: 0.02em;
       background: linear-gradient(to bottom, #FF9A1F, #F77514 55%, #E8470C);
       -webkit-background-clip: text;
@@ -801,13 +812,18 @@
             <div class="body"></div>
           </div>
           <div class="fn-stage">
-            <div class="fn-pos fn-tile fn-tile2"><img src="assets/fortnite-map-2v2.jpg" alt="Map Fortnite 2v2 Gentle Mates"></div>
-            <div class="fn-pos fn-m1"><div class="r zoom" style="--i:1"><div class="fn-frame">
-              <img src="assets/fortnite-map-1.jpg" alt="Map Fortnite Gentle Mates"
-                   onerror="this.onerror=null;this.parentNode.classList.add('fallback');this.src='${ASSETS}/Overlay%20Map%20Fortnite/Fortnite-Map-Thumbnail-Cropped.png'">
-            </div></div></div>
-            <div class="fn-pos fn-c1"><div class="r" style="--i:3"><span class="map-code pop" style="--i:3">4163-3140-1867</span></div></div>
-            <div class="fn-pos fn-c2"><span class="map-code">7760-2159-4287</span></div>
+            <div class="fn-map fn-m2">
+              <div class="fn-frame"><img src="assets/fortnite-map-2v2.jpg" alt="Map Fortnite 2v2 Gentle Mates"></div>
+              <div class="fn-tag"><span class="kicker">Code</span><span class="map-code">7760-2159-4287</span></div>
+              <div class="fn-badge">NOUVEAU</div>
+            </div>
+            <div class="fn-map fn-m1"><div class="r zoom" style="--i:1">
+              <div class="fn-frame">
+                <img src="assets/fortnite-map-1.jpg" alt="Map Fortnite Gentle Mates"
+                     onerror="this.onerror=null;this.parentNode.classList.add('fallback');this.src='${ASSETS}/Overlay%20Map%20Fortnite/Fortnite-Map-Thumbnail-Cropped.png'">
+              </div>
+              <div class="fn-tag"><span class="kicker">Code</span><span class="map-code pop" style="--i:3">4163-3140-1867</span></div>
+            </div></div>
           </div>
           <div class="bar" style="--i:5"></div>
         </div>`;
