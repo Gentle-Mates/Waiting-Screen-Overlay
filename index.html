@@ -535,21 +535,14 @@
     #rlSkinCard .bar { z-index: 1; }
     #rlSkinCard .head .label { text-shadow: 0 1px 10px rgba(17, 19, 15, 0.75); }
     #rlSkinCard .body { align-items: center; }
-    .rl-col { width: 600px; display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
+    .rl-col { width: 660px; display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
     /* voitures un peu réduites (ancrées à droite : la roue coupée reste hors champ) pour laisser la place au code */
-    #rlSkinCard .rl-stage { transform: scale(0.94); transform-origin: 100% 58%; }
-    .rl-title {
-      font-family: 'M8Blk', sans-serif; font-weight: 900; text-transform: uppercase;
-      font-size: 28px; line-height: 34px; letter-spacing: 0.1em; white-space: nowrap; padding-top: 0;
-      background: linear-gradient(180deg, #FFFFFF 0%, #ECE8F2 46%, #A9A3B6 54%, #E4E0EA 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
-    }
+    #rlSkinCard .rl-stage { transform: scale(0.9); transform-origin: 100% 62%; }
     /* Le code créateur est le message principal (carte affichée en petit) :
        GENTLEMATES en Tusker, très haut ; le titre passe au second plan. */
-    .rl-code-block { margin-top: 26px; display: flex; flex-direction: column; gap: 2px; }
-    .rl-code-block .kicker { font-size: 50px; line-height: 56px; letter-spacing: 0.07em; }
-    .rl-code-block .muted { font-family: 'M8Blk', sans-serif; font-size: 24px; line-height: 30px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .rl-code-block { margin-top: 0; display: flex; flex-direction: column; gap: 2px; }
+    .rl-code-block .kicker { font-size: 58px; line-height: 62px; letter-spacing: 0.06em; }
+    .rl-code-block .muted { font-family: 'M8Blk', sans-serif; font-size: 26px; line-height: 32px; letter-spacing: 0.1em; text-transform: uppercase; }
     .rl-code {
       font-family: 'M8Tusker', 'Impact', sans-serif; font-size: 220px; line-height: 1.0;
       padding-top: 0.06em; letter-spacing: 0.01em; white-space: nowrap;
@@ -1044,17 +1037,16 @@
             <div class="head r" style="--i:0">
               <div class="head-side">
                 ${picto ? `<img class="picto${pictoTint ? ' tint' : ''}" src="${esc(picto)}" alt="">` : ''}
-                <div class="label">Rocket League</div>
+                <div class="label">Rocket League Decals 2027</div>
               </div>
               <div class="label muted">Publicité</div>
             </div>
             <div class="body">
               <div class="rl-col">
-                <div class="rl-title r from-left" style="--i:1" data-fit="28,20,1">Gentle Mates · Decals 2027</div>
                 <div class="rl-code-block">
-                  <div class="kicker r from-left" style="--i:2">Code créateur</div>
-                  <div class="rl-code r zoom pop" style="--i:3" data-fit="220,100,1">GENTLEMATES</div>
-                  <div class="muted r from-left" style="--i:4">Dans la boutique en jeu</div>
+                  <div class="kicker r from-left" style="--i:1">Code créateur</div>
+                  <div class="rl-code r zoom pop" style="--i:2" data-fit="220,100,1">GENTLEMATES</div>
+                  <div class="muted r from-left" style="--i:3">Dans la boutique en jeu</div>
                 </div>
               </div>
             </div>
