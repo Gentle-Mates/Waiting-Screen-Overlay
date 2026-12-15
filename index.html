@@ -522,15 +522,16 @@
        Les deux voitures sont détourées du visuel "Gentle Mate Decals 2027"
        (assets/rl-decal-2027-*.webp, même échelle, recollées à leur place
        d'origine). Animation en deux temps, comme la carte Fortnite :
-       1) l'Octane arrive en boost par la droite, la Fennec en aérien par le
-          haut, puis flottement ; reflet qui balaie le decal ;
-       2) (data-phase2) la Fennec fait un flip, l'Octane saute et retombe
-          (onde au sol + gerbe d'étincelles), le code brille.
+       1) les deux voitures arrivent ensemble par la droite, puis flottent
+          légèrement ; reflet qui balaie le decal ; gerbe d'étincelles derrière ;
+       2) (data-phase2) coup de boost : la gerbe d'étincelles s'intensifie,
+          le code brille.
        Tout est en transform / opacity : léger pour OBS. */
     #rlSkinCard { --c1: #B43CFF; --c2: #FF4FD8; --bar: #F06BF0; --accent: #F47CF2; }
     #rlSkinCard .wash i:nth-child(1) { opacity: 0.34; }
     #rlSkinCard .wash i:nth-child(2) { opacity: 0.46; }
     #rlSkinCard .content { z-index: 3; }
+    #rlSkinCard .head .label { text-shadow: 0 1px 10px rgba(17, 19, 15, 0.75); }
     #rlSkinCard .body { align-items: center; }
     .rl-col { width: 470px; display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
     .rl-title {
@@ -556,8 +557,7 @@
     @keyframes rlShine  { from { background-position: -150% 0, 0 0; } to { background-position: 250% 0, 0 0; } }
     @keyframes rlShine2 { from { background-position: -150% 0, 0 0; } to { background-position: 250% 0, 0 0; } }
 
-    /* Décor : halo derrière les voitures, terrain en perspective qui défile,
-       traits de vitesse, étincelles de boost */
+    /* Décor : halo, terrain en perspective qui défile */
     .rl-fx { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
     .rl-burst {
       position: absolute; right: -180px; top: -200px; width: 860px; height: 720px; border-radius: 50%;
@@ -576,73 +576,27 @@
       animation: rlFloor 1.1s linear infinite; animation-play-state: paused;
     }
     @keyframes rlFloor { from { background-position: 0 0, 0 0; } to { background-position: 96px 0, 0 72px; } }
-    .rl-streak {
-      position: absolute; height: 3px; border-radius: 2px; width: var(--w, 220px);
-      top: var(--y); left: 420px;
-      background: linear-gradient(90deg, rgba(255, 140, 240, 0), rgba(255, 190, 250, 0.8));
-      opacity: 0; transform: translateX(-200px) rotate(-9deg);
-      animation: rlStreak var(--t, 1.3s) linear var(--d, 0s) infinite; animation-play-state: paused;
-    }
-    @keyframes rlStreak {
-      0%   { opacity: 0; transform: translateX(-200px) rotate(-9deg); }
-      20%  { opacity: 0.55; }
-      100% { opacity: 0; transform: translateX(900px) rotate(-9deg); }
-    }
-    .rl-sparks { position: absolute; left: 1060px; top: 250px; width: 0; height: 0; }
-    .rl-spark {
-      position: absolute; left: 0; top: 0; width: var(--l, 46px); height: 3px; border-radius: 2px;
-      background: linear-gradient(90deg, rgba(255, 120, 240, 0), #FFE6FD);
-      box-shadow: 0 0 10px rgba(255, 110, 240, 0.9);
-      transform-origin: 0 50%; opacity: 0;
-      animation: rlSpark var(--t, 1.1s) cubic-bezier(.15,.6,.3,1) var(--d, 0s) infinite; animation-play-state: paused;
-    }
-    @keyframes rlSpark {
-      0%   { opacity: 0; transform: rotate(var(--a)) translateX(0) scaleX(0.4); }
-      12%  { opacity: 1; }
-      100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--r, 260px)) scaleX(1); }
-    }
-    .card.active .rl-floor, .card.active .rl-streak, .card.active .rl-spark { animation-play-state: running; }
 
-    /* Voitures : position (= place d'origine dans le visuel, échelle 0,6)
-       > entrée > figure (phase 2) > flottement > image + reflet */
+    /* Voitures : les deux bougent ENSEMBLE (.rl-group) pour que l'arrière de
+       la Fennec, absent du visuel, reste toujours caché derrière l'Octane.
+       La Fennec ne fait que piquer du nez (rotation autour de son arrière,
+       toujours vers l'Octane). Le groupe déborde de 24 px à droite : la roue
+       arrière de l'Octane, coupée dans le visuel, ne se voit jamais. */
     .rl-stage { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    .rl-group { position: absolute; inset: 0; opacity: 0; transform: translateX(680px) scale(1.04); transform-origin: 100% 60%; }
+    .card.play .rl-group {
+      opacity: 1; transform: none;
+      transition: transform 1.25s cubic-bezier(.16,1,.3,1) 0.3s, opacity .3s ease 0.3s;
+    }
+    .rl-float { position: absolute; inset: 0; transform-origin: 100% 70%; animation: rlFloat 3.6s ease-in-out infinite; animation-play-state: paused; }
+    @keyframes rlFloat { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(6px, -9px) rotate(-0.5deg); } }
     .rl-car { position: absolute; }
     .rl-car img { display: block; width: 100%; height: auto; }
-    .rl-fennec  { left: 530px; top: 76px;  width: 453px; z-index: 1; }
-    .rl-octane  { left: 555px; top: 128px; width: 649px; z-index: 2; }
-    .rl-in { will-change: transform; }
-    .rl-fennec .rl-in { opacity: 0; transform: translate(460px, -300px) rotate(-28deg) scale(0.8); }
-    .rl-octane .rl-in { opacity: 0; transform: translate(640px, 40px) rotate(4deg); }
-    .card.play .rl-fennec .rl-in {
-      opacity: 1; transform: none;
-      transition: transform 1.15s cubic-bezier(.22,1.18,.36,1) 0.75s, opacity .35s ease 0.75s;
-    }
-    .card.play .rl-octane .rl-in {
-      opacity: 1; transform: none;
-      transition: transform 0.95s cubic-bezier(.16,1,.3,1) 0.3s, opacity .25s ease 0.3s;
-    }
-    .rl-fennec .rl-idle { animation: rlFloatF 3.4s ease-in-out infinite; animation-play-state: paused; }
-    .rl-octane .rl-idle { animation: rlFloatO 2.7s ease-in-out infinite; animation-play-state: paused; }
-    .card.active .rl-idle { animation-play-state: running; }
-    @keyframes rlFloatF { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-12px) rotate(-1.6deg); } }
-    @keyframes rlFloatO { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-7px) rotate(0.6deg); } }
-    /* Phase 2 : flip de la Fennec, saut de l'Octane */
-    #rlSkinCard.phase2 .rl-fennec .rl-trick { animation: rlFlip 1.05s cubic-bezier(.45,0,.25,1) both; }
-    #rlSkinCard.phase2 .rl-octane .rl-trick { animation: rlJump 1.1s cubic-bezier(.3,0,.3,1) 0.12s both; }
-    @keyframes rlFlip {
-      0%   { transform: translate(0, 0) rotate(0deg); }
-      18%  { transform: translate(-14px, -34px) rotate(-40deg); }
-      70%  { transform: translate(-40px, -22px) rotate(-340deg); }
-      100% { transform: translate(0, 0) rotate(-360deg); }
-    }
-    @keyframes rlJump {
-      0%   { transform: translate(0, 0) rotate(0deg) scaleY(1); }
-      10%  { transform: translate(0, 6px) rotate(0deg) scaleY(0.97); }
-      40%  { transform: translate(-16px, -78px) rotate(-6deg) scaleY(1); }
-      62%  { transform: translate(-18px, -84px) rotate(-4deg) scaleY(1); }
-      86%  { transform: translate(0, 6px) rotate(1deg) scaleY(0.97); }
-      100% { transform: translate(0, 0) rotate(0deg) scaleY(1); }
-    }
+    .rl-fennec { left: 546px; top: 76px;  width: 448px; z-index: 1; }
+    .rl-octane { left: 571px; top: 128px; width: 649px; z-index: 2; }
+    .rl-fennec .rl-idle { transform-origin: 91% 67%; animation: rlDip 2.9s ease-in-out infinite; animation-play-state: paused; }
+    @keyframes rlDip { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-1.4deg); } }
+    .card.active .rl-float, .card.active .rl-idle, .card.active .rl-floor { animation-play-state: running; }
     /* Reflet qui balaie le decal, découpé à la forme exacte de la voiture */
     .rl-sheen {
       position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
@@ -653,26 +607,56 @@
     .rl-fennec .rl-sheen { animation-delay: 2.15s; }
     .card.active .rl-sheen { animation-play-state: running; }
     @keyframes rlSheen { 0% { background-position: -120% 0; } 24%, 100% { background-position: 220% 0; } }
-    /* Ombre au sol + onde à l'atterrissage */
     .rl-shadow {
-      position: absolute; left: 640px; top: 560px; width: 480px; height: 50px; border-radius: 50%;
+      position: absolute; left: 660px; top: 560px; width: 480px; height: 50px; border-radius: 50%;
       background: radial-gradient(closest-side, rgba(0,0,0,0.6), rgba(0,0,0,0));
-      opacity: 0; transform: scale(0.5);
     }
-    .card.play .rl-shadow { opacity: 1; transform: none; transition: opacity .6s ease .8s, transform .8s ease .8s; }
-    #rlSkinCard.phase2 .rl-shadow { animation: rlShadow 1.1s cubic-bezier(.3,0,.3,1) 0.12s both; }
-    @keyframes rlShadow { 0%, 100% { transform: scale(1); opacity: 1; } 40%, 62% { transform: scale(0.7); opacity: 0.45; } 86% { transform: scale(1.04); opacity: 1; } }
-    .rl-ring {
-      position: absolute; left: 600px; top: 520px; width: 560px; height: 110px; border-radius: 50%;
-      border: 4px solid rgba(255, 140, 245, 0.9); box-shadow: 0 0 24px rgba(255, 90, 230, 0.8), inset 0 0 18px rgba(255, 90, 230, 0.6);
-      opacity: 0; transform: scale(0.3);
+
+    /* Gerbe d'étincelles derrière les voitures (comme le visuel) : elle part de
+       l'arrière (entre la Fennec et l'aileron de l'Octane) vers le haut à droite.
+       Cœur lumineux qui pulse, étincelles, paillettes et éclairs. */
+    .rl-spray { position: absolute; left: 1000px; top: 160px; width: 0; height: 0; z-index: 0; mix-blend-mode: screen; opacity: 0; }
+    .card.play .rl-spray { opacity: 1; transition: opacity .5s ease 1.2s; }
+    .rl-flare {
+      position: absolute; left: -90px; top: -110px; width: 560px; height: 220px; border-radius: 50%;
+      transform-origin: 90px 110px; transform: rotate(-16deg);
+      background: radial-gradient(closest-side at 22% 50%, rgba(255,255,255,0.95), rgba(255,140,240,0.75) 22%, rgba(220,70,255,0.35) 55%, rgba(220,70,255,0) 100%);
+      animation: rlFlare 0.9s ease-in-out infinite alternate; animation-play-state: paused;
     }
-    #rlSkinCard.phase2 .rl-ring { animation: rlRing 0.9s ease-out 1.02s forwards; }
-    @keyframes rlRing { 0% { opacity: 0.95; transform: scale(0.3); } 100% { opacity: 0; transform: scale(1.35); } }
-    /* Gerbe d'étincelles à l'atterrissage */
-    .rl-burst-sparks { position: absolute; left: 880px; top: 575px; width: 0; height: 0; }
-    .rl-burst-sparks .rl-spark { animation: none; }
-    #rlSkinCard.phase2 .rl-burst-sparks .rl-spark { animation: rlSpark 0.8s cubic-bezier(.1,.7,.3,1) calc(1.02s + var(--d, 0s)) 1 forwards; }
+    @keyframes rlFlare { 0% { opacity: 0.75; transform: rotate(-16deg) scale(0.94, 0.9); } 100% { opacity: 1; transform: rotate(-14deg) scale(1.05, 1.08); } }
+    .rl-flare.core { left: -40px; top: -60px; width: 220px; height: 120px; transform-origin: 40px 60px;
+      background: radial-gradient(closest-side, #fff, rgba(255,200,250,0.8) 40%, rgba(255,120,240,0) 100%);
+      animation-duration: 0.23s; }
+    .rl-sp {
+      position: absolute; left: 0; top: 0; height: var(--h, 2px); width: var(--l); border-radius: 2px;
+      background: linear-gradient(90deg, rgba(255,120,240,0), #FFE9FE 70%, #fff);
+      box-shadow: 0 0 8px rgba(255, 120, 245, 0.95), 0 0 2px #fff;
+      transform-origin: 0 50%; opacity: 0;
+      animation: rlSp var(--t) cubic-bezier(.1,.65,.35,1) var(--d) infinite; animation-play-state: paused;
+    }
+    @keyframes rlSp {
+      0%   { opacity: 0; transform: rotate(var(--a)) translateX(var(--s, 0px)) scaleX(0.3); }
+      8%   { opacity: 1; }
+      70%  { opacity: 0.9; }
+      100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--r)) scaleX(1); }
+    }
+    .rl-glint {
+      position: absolute; left: var(--x); top: var(--y); width: var(--z); height: var(--z); margin: calc(var(--z) / -2);
+      border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgba(255, 110, 240, 0.9);
+      opacity: 0; animation: rlGlint var(--t) ease-in-out var(--d) infinite; animation-play-state: paused;
+    }
+    @keyframes rlGlint { 0%, 100% { opacity: 0; transform: scale(0.2); } 45% { opacity: 1; transform: scale(1.2); } 60% { opacity: 0.6; transform: scale(0.8); } }
+    .rl-bolts { position: absolute; left: 0; top: -170px; width: 420px; height: 260px; overflow: visible; }
+    .rl-bolts path {
+      fill: none; stroke: #FFF2FE; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round;
+      filter: drop-shadow(0 0 4px #ff7af2) drop-shadow(0 0 10px #d84dff);
+      opacity: 0; animation: rlBolt var(--t) steps(1, end) var(--d) infinite; animation-play-state: paused;
+    }
+    @keyframes rlBolt { 0%, 100% { opacity: 0; } 4% { opacity: 1; } 7% { opacity: 0.25; } 10% { opacity: 1; } 15% { opacity: 0; } }
+    .card.active .rl-flare, .card.active .rl-sp, .card.active .rl-glint, .card.active .rl-bolts path { animation-play-state: running; }
+    /* Phase 2 : coup de boost (la gerbe s'intensifie), le code brille */
+    #rlSkinCard.phase2 .rl-spray { animation: rlSurge 1.6s ease-out both; }
+    @keyframes rlSurge { 0% { transform: scale(1); filter: brightness(1); } 25% { transform: scale(1.25); filter: brightness(1.5); } 100% { transform: scale(1); filter: brightness(1); } }
 
     /* ----------------- TCL MONITOR ----------------- */
     #tclMonitorCard { --c1: #836ECE; --c2: #C9BDF5; --bar: #836ECE; }
@@ -987,35 +971,46 @@
     const ROCKET_LEAGUE_GAME_ID = 1;
     const RL_FENNEC = 'assets/rl-decal-2027-fennec.webp';
     const RL_OCTANE = 'assets/rl-decal-2027-octane.webp';
-    // [angle, délai s, longueur px, portée px, durée s]
-    const RL_SPARKS = [[-28,0,52,280,1.1],[-42,.18,40,230,.95],[-18,.35,60,320,1.2],[-55,.5,34,200,.9],[-34,.62,48,300,1.15],
-      [-10,.8,44,260,1.0],[-48,.95,38,240,1.05],[-24,1.1,56,330,1.25],[-62,.28,30,180,.85],[-38,.74,46,270,1.0],[-15,1.0,50,290,1.1],[-30,1.22,36,220,.95]];
-    const RL_BURST = [[-170,0,44,200],[-150,.03,36,170],[-128,.06,40,150],[-100,.02,30,120],[-80,.05,30,120],[-52,.01,40,150],[-30,.04,36,170],[-10,0,44,200]];
-    const RL_STREAKS = [[150,0,260,1.2],[230,.5,180,1.0],[320,.25,300,1.35],[410,.8,200,1.1],[470,.4,240,1.25]];
+    // Gerbe d'étincelles : valeurs pseudo-aléatoires mais fixes (même rendu à chaque boucle)
+    const rlRand = (() => { let x = 7; return () => ((x = (x * 16807) % 2147483647) / 2147483647); })();
+    const rlR = (a, b) => +(a + rlRand() * (b - a)).toFixed(2);
+    const RL_SPARKS = Array.from({ length: 72 }, () => ({ a: rlR(-44, 14), l: rlR(16, 80), h: rlR(1.5, 3.4), s: rlR(0, 40), r: rlR(160, 400), t: rlR(0.45, 1.05), d: rlR(0, 1.2) }));
+    const RL_GLINTS = Array.from({ length: 32 }, () => { const a = rlR(-44, 8) * Math.PI / 180, r = rlR(30, 300); return { x: +(Math.cos(a) * r).toFixed(1), y: +(Math.sin(a) * r).toFixed(1), z: rlR(3, 7), t: rlR(0.6, 1.4), d: rlR(0, 1.4) }; });
+    // Éclairs (coordonnées dans .rl-bolts, départ à l'arrière des voitures en 0,170)
+    const RL_BOLTS = [
+      ['M0 170 L48 150 L40 132 L96 118 L88 100 L150 86 L146 70 L200 58', '2.3s', '0.2s'],
+      ['M6 172 L70 166 L64 150 L128 146 L124 130 L196 124 L192 112 L268 104', '2.9s', '1.1s'],
+      ['M4 168 L40 128 L28 112 L66 84 L58 66 L98 36 L94 20 L130 0', '3.4s', '1.9s'],
+      ['M8 174 L80 178 L76 164 L150 168 L148 154 L236 158 L232 146 L330 146', '2.6s', '0.7s'],
+    ];
     function createRlSkinCardHTML(game) {
       // Pictogramme du jeu devant le nom, comme sur les cartes match
       const picto = game?.black_pictogram_url || game?.colored_pictogram_url || '';
       const pictoTint = Boolean(game?.black_pictogram_url);
-      const spark = ([a, d, l, r, t]) => `<i class="rl-spark" style="--a:${a}deg;--d:${d}s;--l:${l}px;--r:${r}px${t ? `;--t:${t}s` : ''}"></i>`;
       const car = (cls, src) => `
-            <div class="rl-car ${cls}"><div class="rl-in"><div class="rl-trick"><div class="rl-idle">
-              <img src="${src}" alt=""><div class="rl-sheen" style="--src:url('${src}')"></div>
-            </div></div></div></div>`;
+              <div class="rl-car ${cls}"><div class="rl-idle">
+                <img src="${src}" alt=""><div class="rl-sheen" style="--src:url('${src}')"></div>
+              </div></div>`;
       return `
         <div id="rlSkinCard" class="card dark" data-phase2="0.46">
           ${WASH}
           <div class="rl-fx">
             <div class="rl-burst"></div>
             <div class="rl-floor"></div>
-            ${RL_STREAKS.map(([y, d, w, t]) => `<i class="rl-streak" style="--y:${y}px;--d:${d}s;--w:${w}px;--t:${t}s"></i>`).join('')}
-            <div class="rl-sparks">${RL_SPARKS.map(spark).join('')}</div>
           </div>
           <div class="rl-stage">
-            <div class="rl-shadow"></div>
-            <div class="rl-ring"></div>
-            ${car('rl-fennec', RL_FENNEC)}
-            ${car('rl-octane', RL_OCTANE)}
-            <div class="rl-burst-sparks">${RL_BURST.map(spark).join('')}</div>
+            <div class="rl-group"><div class="rl-float">
+              <div class="rl-shadow"></div>
+              <div class="rl-spray">
+                <div class="rl-flare"></div>
+                <svg class="rl-bolts" viewBox="0 0 420 260">${RL_BOLTS.map(([d, t, dl]) => `<path d="${d}" style="--t:${t};--d:${dl}"/>`).join('')}</svg>
+                ${RL_SPARKS.map((p) => `<i class="rl-sp" style="--a:${p.a}deg;--l:${p.l}px;--h:${p.h}px;--s:${p.s}px;--r:${p.r}px;--t:${p.t}s;--d:-${p.d}s"></i>`).join('')}
+                ${RL_GLINTS.map((g) => `<i class="rl-glint" style="--x:${g.x}px;--y:${g.y}px;--z:${g.z}px;--t:${g.t}s;--d:-${g.d}s"></i>`).join('')}
+                <div class="rl-flare core"></div>
+              </div>
+              ${car('rl-fennec', RL_FENNEC)}
+              ${car('rl-octane', RL_OCTANE)}
+            </div></div>
           </div>
           <div class="content">
             <div class="head r" style="--i:0">
