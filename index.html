@@ -535,19 +535,21 @@
     #rlSkinCard .bar { z-index: 1; }
     #rlSkinCard .head .label { text-shadow: 0 1px 10px rgba(17, 19, 15, 0.75); }
     #rlSkinCard .body { align-items: center; }
-    .rl-col { width: 470px; display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
+    .rl-col { width: 520px; display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
     .rl-title {
-      font-size: 104px; white-space: nowrap; padding-top: 0.06em;
+      font-size: 64px; white-space: nowrap; padding-top: 0.06em;
       background: linear-gradient(180deg, #FFFFFF 0%, #ECE8F2 46%, #A9A3B6 54%, #E4E0EA 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
     }
-    .rl-code-block { margin-top: 26px; display: flex; flex-direction: column; gap: 4px; }
-    .rl-code-block .kicker { font-size: 26px; line-height: 30px; }
+    /* Le code créateur est le message principal (carte affichée en petit) :
+       GENTLEMATES en Tusker, très haut ; le titre passe au second plan. */
+    .rl-code-block { margin-top: 22px; display: flex; flex-direction: column; gap: 2px; }
+    .rl-code-block .kicker { font-size: 40px; line-height: 46px; letter-spacing: 0.08em; }
     .rl-code-block .muted { font-family: 'M8Blk', sans-serif; font-size: 21px; line-height: 26px; letter-spacing: 0.1em; text-transform: uppercase; }
     .rl-code {
-      font-family: 'M8Blk', sans-serif; font-weight: 900; font-size: 66px; line-height: 1.08;
-      letter-spacing: 0.005em; white-space: nowrap;
+      font-family: 'M8Tusker', 'Impact', sans-serif; font-size: 160px; line-height: 1.0;
+      padding-top: 0.06em; letter-spacing: 0.01em; white-space: nowrap;
       background:
         linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 60%) -150% 0 / 250% 100% no-repeat,
         linear-gradient(180deg, #FFE0FB 0%, #F590F3 38%, #D63BE6 72%, #A51ACB 100%);
@@ -1045,10 +1047,10 @@
             </div>
             <div class="body">
               <div class="rl-col">
-                <div class="tusker rl-title r from-left" style="--i:1" data-fit="104,64,2">Gentle Mates<br>Decals 2027</div>
+                <div class="tusker rl-title r from-left" style="--i:1" data-fit="64,44,2">Gentle Mates<br>Decals 2027</div>
                 <div class="rl-code-block">
                   <div class="kicker r from-left" style="--i:2">Code créateur</div>
-                  <div class="rl-code r zoom pop" style="--i:3" data-fit="66,40,1">GENTLEMATES</div>
+                  <div class="rl-code r zoom pop" style="--i:3" data-fit="160,90,1">GENTLEMATES</div>
                   <div class="muted r from-left" style="--i:4">Dans la boutique en jeu</div>
                 </div>
               </div>
